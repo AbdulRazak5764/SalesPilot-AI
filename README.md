@@ -1,59 +1,91 @@
+<div align="center">
+
 # SalesPilot AI
 
-**Autonomous Multi-Agent B2B Sales Intelligence & Automation Platform**  
-*(Safe Simulation Mode — Fictional Demo Business: **HireFlow AI**)*
+### Autonomous Multi-Agent B2B Sales Intelligence & Automation Platform
 
-SalesPilot AI runs the full B2B go-to-market loop — from market research and ICP approval to lead discovery, explainable scoring, personalized multi-channel outreach, human-in-the-loop approval, reply classification, pipeline & meeting booking, and closed-loop learning — while enforcing all safety rules **in backend code**.
+**Safe Simulation Mode · Fictional Demo Business: HireFlow AI · Zero Real Outreach**
 
-> **Zero Real Outreach:** All companies, contacts, emails, LinkedIn tasks, phone calls, and meetings are simulated. LinkedIn connection requests and DMs are manual human tasks only.
+![React](https://img.shields.io/badge/Frontend-React%2018%20%2B%20Vite-2563EB?style=for-the-badge&logo=react&logoColor=white)
+![Django](https://img.shields.io/badge/Backend-Django%20REST%20%2B%20JWT-0B1220?style=for-the-badge&logo=django&logoColor=white)
+![MySQL](https://img.shields.io/badge/Database-MySQL%208.0-00758F?style=for-the-badge&logo=mysql&logoColor=white)
+![Tests](https://img.shields.io/badge/Safety%20Tests-20%2F20%20Passing-059669?style=for-the-badge)
 
----
-
-## Tech Stack
-
-- **Frontend:** HTML5, CSS3, JavaScript (ES6+), React 18 (Vite), React Router, Axios, Recharts, Lucide React
-- **Backend:** Python, Django, Django REST Framework, SimpleJWT, drf-spectacular (OpenAPI/Swagger), Celery + Redis (optional async worker in Docker)
-- **Database:** MySQL 8.0 (primary database via PyMySQL; explicit `DB_ENGINE=sqlite` option supported for quick offline tests)
-- **AI Layer:** Google Gemini API or OpenAI API (configurable via `.env`), with transparent deterministic fallback when no API key is set
-- **DevOps:** Docker & Docker Compose (`docker compose up --build`)
+</div>
 
 ---
 
-## Architecture Overview
+SalesPilot AI runs the complete B2B go-to-market loop — from market research and ICP approval to fictional lead discovery, deterministic scoring, personalized multi-channel outreach, human approval, reply classification with account-level handoff, simulated meeting booking, and closed-loop learning — while enforcing **all 8 mandatory safety rules in backend code**.
 
-```
-React SPA (Vite) ──► Django REST API (JWT) ──► SalesOrchestrator (6 AI Agents)
-                                            ├──► CommunicationGuard (8 Rules, Fail-Closed)
-                                            ├──► Simulated Providers (Email / LinkedIn / Phone / CRM / Meeting)
-                                            └──► MySQL 8.0 + Redis / Celery
-```
-
-### The 6 AI Agents
-1. **MarketResearchAgent** — Analyzes `BusinessProfile` + approved `KnowledgeFact`s to propose an ICP.
-2. **LeadDiscoveryAgent** — Discovers fictional ICP-matched companies & contacts through the unified intake service.
-3. **LeadScoringAgent** — Deterministic 0–100 rubric (Industry 25, Size 20, Title 15, Pain Point 20, Buying Signal 20).
-4. **OutreachPersonalizationAgent** — Drafts personalized email, manual LinkedIn, and simulated phone scripts grounded strictly in approved facts.
-5. **ReplyIntelligenceAgent** — Classifies replies into 8 categories, pauses sequences on any reply, and triggers account-level human handoff on positive intent.
-6. **AnalyticsLearningAgent** — Turns DB-backed campaign metrics into human-reviewable ICP and messaging recommendations.
+> **Zero Real Outreach:** All companies, contacts, emails, LinkedIn tasks, phone calls, and meetings are simulated behind clean Python provider interfaces. LinkedIn connection requests and DMs are manual human tasks only.
 
 ---
 
-## One-Command Local Run (Docker Compose)
+## Live Application Preview
+
+### Executive Overview Dashboard
+Real-time database-driven funnel, channel performance charts, simulated clock, and recent safety audit trail.
+
+![Executive Overview Dashboard](docs/images/executive_dashboard.png)
+
+### Outreach Approval Queue & Safety Guardrails
+Exact version-bound approvals, edit-resets-approval flow, manual LinkedIn task queue, and live `[DO_NOT_CONTACT]` blocking.
+
+![Outreach Approval Queue](docs/images/approval_queue.png)
+
+### Email Simulator & Unified Inbox
+Simulated sends, opens, AI-classified replies, recommended actions, and automatic account-level human handoff.
+
+| Email Simulator | Unified Inbox |
+| :---: | :---: |
+| ![Email Simulator](docs/images/email_simulator.png) | ![Unified Inbox](docs/images/unified_inbox.png) |
+
+---
+
+## The 6 Specialized AI Agents
+
+| # | Agent | Responsibility | Implementation |
+| :-: | :--- | :--- | :--- |
+| 1 | **MarketResearchAgent** | Analyzes `BusinessProfile` & approved `KnowledgeFact`s to propose an ICP | LLM + Structured JSON (fallback ready) |
+| 2 | **LeadDiscoveryAgent** | Discovers fictional ICP-matched companies & contacts via unified intake | Provider Adapter |
+| 3 | **LeadScoringAgent** | Explainable 0–100 score (Industry 25 · Size 20 · Title 15 · Pain 20 · Signal 20) | Deterministic Python |
+| 4 | **OutreachPersonalizationAgent** | Drafts email, manual LinkedIn & phone scripts from approved facts only | LLM + No-Invention Guard |
+| 5 | **ReplyIntelligenceAgent** | Classifies replies into 8 intents & triggers human handoff on positive intent | LLM + Deterministic Rules |
+| 6 | **AnalyticsLearningAgent** | Converts real DB metrics into human-reviewable ICP & messaging updates | SQL Analytics + Agent |
+
+---
+
+## 8 Mandatory Rules Enforced in Code (`CommunicationGuard`)
+
+- **Approval First** — Exact version-bound human approval required; editing resets approval automatically.
+- **One Touch Per Day** — Cross-channel atomic limit enforced with `SELECT ... FOR UPDATE` row locking.
+- **Stop on Reply** — Any reply pauses the contact sequence; positive/meeting replies pause the entire account.
+- **No Invention** — Checks cited `KnowledgeFact` codes and blocks unapproved pricing, %, guarantees, customer names & integrations.
+- **Do Not Contact** — Customers, competitors, unsubscribed, bounced, and manual suppressions blocked at every gate.
+- **Daily & Monthly Limits** — Workspace & campaign caps enforced against the simulated clock, even in automatic mode.
+- **Traceability** — Every message & event records campaign, channel, `message_idea`, `pain_point`, approval version & outcome.
+- **Explainability** — Every allow/block returns a clear rule code, plain-English reason, and immutable `AuditLog` entry.
+
+---
+
+## One-Command Run (Docker Compose)
 
 ```bash
 cp .env.example .env
 docker compose up --build
 ```
 
-- **Frontend:** http://localhost:5173
-- **Backend API:** http://localhost:8000/api/
-- **Swagger / OpenAPI Docs:** http://localhost:8000/api/docs/
+| Service | URL |
+| :--- | :--- |
+| **React Frontend** | http://localhost:5173 |
+| **Django REST API** | http://localhost:8000/api/ |
+| **Swagger / OpenAPI Docs** | http://localhost:8000/api/docs/ |
 
 ---
 
-## Non-Docker Local Setup
+## Local Setup (Without Docker)
 
-### 1. Backend
+### Backend (Django + MySQL)
 ```bash
 cd backend
 pip install -r requirements.txt
@@ -63,44 +95,51 @@ python manage.py seed_hireflow
 python manage.py runserver 0.0.0.0:8000
 ```
 
-### 2. Frontend
+### Frontend (React + Vite)
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
 
----
-
-## Demo Credentials (Fictional Workspace: HireFlow AI)
+### Demo Credentials (`HireFlow AI` Fictional Workspace)
 
 | Role | Email | Password |
-|---|---|---|
-| Owner | `owner@hireflow.example` | `SalesPilot123!` |
-| Sales Rep | `rep@hireflow.example` | `SalesPilot123!` |
+| :--- | :--- | :--- |
+| **Owner** | `owner@hireflow.example` | `SalesPilot123!` |
+| **Sales Rep** | `rep@hireflow.example` | `SalesPilot123!` |
 
-Reset demo data anytime from **Simulation Control Centre** or run:
-```bash
-python manage.py seed_hireflow --reset
-```
+Reset demo data anytime from **Simulation Control Centre** or run `python manage.py seed_hireflow --reset`.
 
 ---
 
-## Running Mandatory Safety Tests
+## Automated Safety Verification (20 / 20 Passing)
 
 ```bash
 cd backend
-# With SQLite (fast offline verification) or your running MySQL database:
 DB_ENGINE=sqlite python manage.py test tests.test_safety_rules --verbosity=2
 ```
 
-Tests verify all 20 mandatory assertions: unapproved blocking, version-bound approval after edit, one-touch-per-day (single & cross-channel), stop-on-reply, account-level human handoff on positive reply, no-invention blocking, DNC blocking (customer, competitor, unsubscribed, bounced), daily & monthly limits, batch approval validation, LinkedIn automation rejection, simulated clock advancement, duplicate detection, audit logging, and double-send prevention.
+All 20 mandatory tests pass (`0 failed, 0 errors`). See [docs/TEST_RESULTS.pdf](docs/TEST_RESULTS.pdf) or [docs/TEST_RESULTS.txt](docs/TEST_RESULTS.txt) for full output.
 
 ---
 
-## Documentation
+## Documentation Pack (Markdown · PDF · Word)
 
-- [docs/DESIGN_NOTE.md](docs/DESIGN_NOTE.md) — 2–3 page architectural design note, trade-offs, provider replacement, and AWS deployment plan
-- [docs/COST_NOTE.md](docs/COST_NOTE.md) — Model selection, token estimates, and cost per full run
-- [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) — 10-minute end-to-end walkthrough script
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — Component and data-flow diagram
+| Document | PDF | Word (`.docx`) | Markdown |
+| :--- | :---: | :---: | :---: |
+| **Design Note** (architecture, guardrails, AWS plan, cuts) | [PDF](docs/DESIGN_NOTE.pdf) | [DOCX](docs/DESIGN_NOTE.docx) | [MD](docs/DESIGN_NOTE.md) |
+| **System Architecture** (apps, providers, data flow) | [PDF](docs/ARCHITECTURE.pdf) | [DOCX](docs/ARCHITECTURE.docx) | [MD](docs/ARCHITECTURE.md) |
+| **Cost Note** (models, tokens, cost per run) | [PDF](docs/COST_NOTE.pdf) | [DOCX](docs/COST_NOTE.docx) | [MD](docs/COST_NOTE.md) |
+| **Safety Test Results** (20/20 passing report) | [PDF](docs/TEST_RESULTS.pdf) | [DOCX](docs/TEST_RESULTS.docx) | [MD](docs/TEST_RESULTS.md) |
+| **10-Minute Demo Script** | — | — | [MD](docs/DEMO_SCRIPT.md) |
+
+---
+
+## Tech Stack
+
+- **Frontend:** HTML5, CSS3, JavaScript (ES6+), React 18 (Vite), React Router, Axios, Recharts, Lucide React
+- **Backend:** Python, Django, Django REST Framework, SimpleJWT, drf-spectacular, Celery + Redis
+- **Database:** MySQL 8.0 (`PyMySQL`), with explicit `DB_ENGINE=sqlite` option for offline unit tests
+- **AI Layer:** Google Gemini Interactions API (`gemini-4-hydrogen`) or OpenAI (`gpt-4o-mini`) with resilient deterministic fallback
+- **Containers:** Docker & Docker Compose
