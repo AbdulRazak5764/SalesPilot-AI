@@ -4,9 +4,9 @@
 
 The LLM layer (`backend/apps/agents/llm_client.py`) supports two low-cost, fast production models via environment variables:
 
-- **Default (Gemini):** `gemini-2.0-flash` (configured via `LLM_PROVIDER=gemini` and `GEMINI_API_KEY`)
+- **Default (Gemini Interactions API):** `gemini-4-hydrogen` (configured via `LLM_PROVIDER=gemini`, `GEMINI_API_KEY`, and `GEMINI_MODEL=gemini-4-hydrogen`; `POST /v1beta/interactions`)
 - **Alternative (OpenAI):** `gpt-4o-mini` (configured via `LLM_PROVIDER=openai` and `OPENAI_API_KEY`)
-- **No-Key Mode:** Transparently falls back to deterministic local logic and logs `model_used="deterministic-fallback"` in `AgentExecution`.
+- **No-Key / Outage Fallback Mode:** Transparently falls back to deterministic local logic and logs `model_used="deterministic-fallback"` in `AgentExecution`.
 
 ---
 
