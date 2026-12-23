@@ -4,37 +4,41 @@
 
 ### Autonomous Multi-Agent B2B Sales Intelligence & Automation Platform
 
-**Safe Simulation Mode · Fictional Demo Business: HireFlow AI · Zero Real Outreach**
+**Round 2 · Real AI · Real Web Research · Real Email & WhatsApp Sandboxes · Rule 9 Safe**
 
-![React](https://img.shields.io/badge/Frontend-React%2018%20%2B%20Vite-2563EB?style=for-the-badge&logo=react&logoColor=white)
-![Django](https://img.shields.io/badge/Backend-Django%20REST%20%2B%20JWT-0B1220?style=for-the-badge&logo=django&logoColor=white)
+![Django](https://img.shields.io/badge/Backend-Django%20%2B%20DRF%20%2B%20Templates-0B1220?style=for-the-badge&logo=django&logoColor=white)
 ![MySQL](https://img.shields.io/badge/Database-MySQL%208.0-00758F?style=for-the-badge&logo=mysql&logoColor=white)
-![Tests](https://img.shields.io/badge/Safety%20Tests-20%2F20%20Passing-059669?style=for-the-badge)
+![Celery](https://img.shields.io/badge/Async-Celery%20%2B%20Redis%207-DC382D?style=for-the-badge&logo=redis&logoColor=white)
+![Tests](https://img.shields.io/badge/Tests-45%2F45%20Passing-16A34A?style=for-the-badge)
 
 </div>
 
 ---
 
-SalesPilot AI runs the complete B2B go-to-market loop — from market research and ICP approval to fictional lead discovery, deterministic scoring, personalized multi-channel outreach, human approval, reply classification with account-level handoff, simulated meeting booking, and closed-loop learning — while enforcing **all 8 mandatory safety rules in backend code**.
+SalesPilot AI is an enterprise-grade, account-based B2B sales automation platform built for **The Infinitra** technical evaluation. New companies register their own account, verify their email, launch an **isolated workspace**, complete the **7-step setup wizard**, research real public companies with **prompt-injection defense**, qualify leads deterministically, review human-approval queues, and send safely via **Mailtrap Email Sandbox** and **Twilio WhatsApp Sandbox** — all protected by **9 code-enforced safety rules**.
 
-> **Zero Real Outreach:** All companies, contacts, emails, LinkedIn tasks, phone calls, and meetings are simulated behind clean Python provider interfaces. LinkedIn connection requests and DMs are manual human tasks only.
+> **Zero Real-Prospect Outreach:** `OUTBOUND_MODE=sandbox` is strictly enforced in backend code. Real providers send **only** to allowlisted test recipients (`ALLOWED_TEST_EMAILS` / `ALLOWED_TEST_PHONE_NUMBERS`). LinkedIn stays strictly manual-only.
 
 ---
 
-## Live Application Preview
+## Round 2 Live Screenshots (Zero React / Pure Django Templates + Vanilla JS)
 
-### Executive Overview Dashboard
-Real-time database-driven funnel, channel performance charts, simulated clock, and recent safety audit trail.
+### Enterprise SaaS Landing Page
+Infinitra-aligned branding, clear value proposition, dark mode support, and self-serve account onboarding.
 
-![Executive Overview Dashboard](docs/images/executive_dashboard.png)
+![SalesPilot AI Landing Page](docs/images/r2_landing_page.png)
 
-### Outreach Approval Queue & Safety Guardrails
-Exact version-bound approvals, edit-resets-approval flow, manual LinkedIn task queue, and live `[DO_NOT_CONTACT]` blocking.
+### Split-Screen Sign In & 7-Step Setup Wizard
 
-![Outreach Approval Queue](docs/images/approval_queue.png)
+| Split-Screen Sign In | 7-Step Setup Wizard (Isolated Workspace) |
+| :---: | :---: |
+| ![Split-Screen Sign In](docs/images/r2_signin_page.png) | ![7-Step Setup Wizard](docs/images/r2_setup_wizard.png) |
 
-### Email Simulator & Unified Inbox
-Simulated sends, opens, AI-classified replies, recommended actions, and automatic account-level human handoff.
+### Executive Dashboard, Approval Queue & Unified Inbox
+
+| Executive Dashboard | Approval Queue (Rule 9 & DNC) |
+| :---: | :---: |
+| ![Executive Dashboard](docs/images/executive_dashboard.png) | ![Outreach Approval Queue](docs/images/approval_queue.png) |
 
 | Email Simulator | Unified Inbox |
 | :---: | :---: |
@@ -42,104 +46,91 @@ Simulated sends, opens, AI-classified replies, recommended actions, and automati
 
 ---
 
-## The 6 Specialized AI Agents
+## Self-Serve Account Onboarding Flow
 
-| # | Agent | Responsibility | Implementation |
-| :-: | :--- | :--- | :--- |
-| 1 | **MarketResearchAgent** | Analyzes `BusinessProfile` & approved `KnowledgeFact`s to propose an ICP | LLM + Structured JSON (fallback ready) |
-| 2 | **LeadDiscoveryAgent** | Discovers fictional ICP-matched companies & contacts via unified intake | Provider Adapter |
-| 3 | **LeadScoringAgent** | Explainable 0–100 score (Industry 25 · Size 20 · Title 15 · Pain 20 · Signal 20) | Deterministic Python |
-| 4 | **OutreachPersonalizationAgent** | Drafts email, manual LinkedIn & phone scripts from approved facts only | LLM + No-Invention Guard |
-| 5 | **ReplyIntelligenceAgent** | Classifies replies into 8 intents & triggers human handoff on positive intent | LLM + Deterministic Rules |
-| 6 | **AnalyticsLearningAgent** | Converts real DB metrics into human-reviewable ICP & messaging updates | SQL Analytics + Agent |
+```
+/ (Landing Page) → /register/ (Create Account) → /verify-email/ (Signed 24h Token)
+   → /workspace/create/ (Isolated Workspace) → /onboarding/ (7-Step Setup Wizard)
+   → /dashboard/ (Protected Enterprise Dashboard)
+```
 
----
-
-## 8 Mandatory Rules Enforced in Code (`CommunicationGuard`)
-
-- **Approval First** — Exact version-bound human approval required; editing resets approval automatically.
-- **One Touch Per Day** — Cross-channel atomic limit enforced with `SELECT ... FOR UPDATE` row locking.
-- **Stop on Reply** — Any reply pauses the contact sequence; positive/meeting replies pause the entire account.
-- **No Invention** — Checks cited `KnowledgeFact` codes and blocks unapproved pricing, %, guarantees, customer names & integrations.
-- **Do Not Contact** — Customers, competitors, unsubscribed, bounced, and manual suppressions blocked at every gate.
-- **Daily & Monthly Limits** — Workspace & campaign caps enforced against the simulated clock, even in automatic mode.
-- **Traceability** — Every message & event records campaign, channel, `message_idea`, `pain_point`, approval version & outcome.
-- **Explainability** — Every allow/block returns a clear rule code, plain-English reason, and immutable `AuditLog` entry.
+- Unauthenticated users cannot access `/dashboard/` or any protected page.
+- Newly registered accounts **never** join an existing workspace.
+- Outbound communication stays disabled in the backend (`ONBOARDING_INCOMPLETE`) until onboarding finishes.
 
 ---
 
-## One-Command Run (Docker Compose)
+## Real Integrations (Round 2)
+
+| Capability | Provider | Safety / Resilience | Status |
+| :--- | :--- | :--- | :--- |
+| **LLM** | Gemini (`gemini-4-hydrogen`) / OpenAI (`gpt-4o-mini`) | Bounded retries, backoff, JSON validation, token & USD cost tracking, deterministic fallback | Configured |
+| **Web Research** | **Tavily** / **SerpAPI** / DuckDuckGo | Source URLs saved, `unknown` marking, indirect prompt-injection sanitization | **Live Verified (Tavily)** |
+| **Email Sandbox** | **Mailtrap SMTP Sandbox** (or API) | Rule 9 allowlist checked *before* SMTP/HTTP, idempotency key | **Live Verified** |
+| **WhatsApp Sandbox** | **Twilio WhatsApp Sandbox** (`ContentSid`) | Rule 9 E.164 allowlist checked *before* HTTP, SID logging | **API Accepted (`queued`)** |
+| **LinkedIn** | Manual Human Task Queue | Automation raises `PermissionError` in code | Manual Only |
+
+---
+
+## 9 Mandatory Safety Rules Enforced in Code
+
+1. **Approval First** — Version-bound human approval; editing resets approval automatically.
+2. **One Touch Per Day** — Cross-channel atomic limit (`SELECT ... FOR UPDATE`).
+3. **Stop on Reply** — Any reply pauses the contact; positive replies pause the entire account for human handoff.
+4. **No Invention** — Checks cited `KnowledgeFact` codes and blocks unapproved pricing, %, guarantees, customer names & integrations.
+5. **Do Not Contact** — Customers, competitors, unsubscribed, bounced, and manual suppressions blocked at every gate.
+6. **Daily & Monthly Limits** — Enforced against the workspace clock, even in automatic mode.
+7. **Traceability** — Records campaign, channel, `message_idea`, `pain_point`, approval version & provider ID.
+8. **Explainability** — Clear rule code + plain-English reason written to immutable `AuditLog`.
+9. **Rule 9: Test-Recipient Allowlist (`RecipientSafetyGuard`)** — Only `OUTBOUND_MODE=sandbox` permitted; empty allowlists fail closed; validated inside every real sandbox adapter before dispatch.
+
+---
+
+## One-Command Local Run (Docker Compose)
 
 ```bash
 cp .env.example .env
-docker compose up --build
+# Add your own sandbox API keys & ALLOWED_TEST_EMAILS / ALLOWED_TEST_PHONE_NUMBERS in .env
+docker compose up --build -d
+docker compose ps
 ```
 
 | Service | URL |
 | :--- | :--- |
-| **React Frontend** | http://localhost:5173 |
-| **Django REST API** | http://localhost:8000/api/ |
+| **Enterprise Web UI (Django Templates)** | http://localhost:8000/ |
+| **Register New Company Account** | http://localhost:8000/register/ |
 | **Swagger / OpenAPI Docs** | http://localhost:8000/api/docs/ |
+| **MySQL 8.0** | `localhost:3307` (internal: `mysql:3306`) |
+| **Redis 7 + Celery** | `localhost:6379` |
 
 ---
 
-## Local Setup (Without Docker)
-
-### Backend (Django + MySQL)
-```bash
-cd backend
-pip install -r requirements.txt
-# Configure MySQL in .env (or set DB_ENGINE=sqlite for quick offline testing)
-python manage.py migrate
-python manage.py seed_hireflow
-python manage.py runserver 0.0.0.0:8000
-```
-
-### Frontend (React + Vite)
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-### Demo Credentials (`HireFlow AI` Fictional Workspace)
-
-| Role | Email | Password |
-| :--- | :--- | :--- |
-| **Owner** | `owner@hireflow.example` | `SalesPilot123!` |
-| **Sales Rep** | `rep@hireflow.example` | `SalesPilot123!` |
-
-Reset demo data anytime from **Simulation Control Centre** or run `python manage.py seed_hireflow --reset`.
-
----
-
-## Automated Safety Verification (20 / 20 Passing)
+## Automated Verification (`45 / 45 Passing`)
 
 ```bash
 cd backend
-DB_ENGINE=sqlite python manage.py test tests.test_safety_rules --verbosity=2
+DB_ENGINE=sqlite python manage.py test tests.test_safety_rules tests.test_round2 tests.test_web_ui --verbosity=2
 ```
 
-All 20 mandatory tests pass (`0 failed, 0 errors`). See [docs/TEST_RESULTS.pdf](docs/TEST_RESULTS.pdf) or [docs/TEST_RESULTS.txt](docs/TEST_RESULTS.txt) for full output.
+- **20** Round 1 safety tests (`tests.test_safety_rules`)
+- **18** Round 2 Rule 9 / Mailtrap / Twilio / LLM / prompt-injection tests (`tests.test_round2`)
+- **7** Account lifecycle & 20-route Django Templates UI tests (`tests.test_web_ui`)
+
+Run the reproducible benchmark & cost report:
+```bash
+cd backend
+python benchmark_round2.py
+```
 
 ---
 
-## Documentation Pack (Markdown · PDF · Word)
+## Documentation Pack
 
-| Document | PDF | Word (`.docx`) | Markdown |
-| :--- | :---: | :---: | :---: |
-| **Design Note** (architecture, guardrails, AWS plan, cuts) | [PDF](docs/DESIGN_NOTE.pdf) | [DOCX](docs/DESIGN_NOTE.docx) | [MD](docs/DESIGN_NOTE.md) |
-| **System Architecture** (apps, providers, data flow) | [PDF](docs/ARCHITECTURE.pdf) | [DOCX](docs/ARCHITECTURE.docx) | [MD](docs/ARCHITECTURE.md) |
-| **Cost Note** (models, tokens, cost per run) | [PDF](docs/COST_NOTE.pdf) | [DOCX](docs/COST_NOTE.docx) | [MD](docs/COST_NOTE.md) |
-| **Safety Test Results** (20/20 passing report) | [PDF](docs/TEST_RESULTS.pdf) | [DOCX](docs/TEST_RESULTS.docx) | [MD](docs/TEST_RESULTS.md) |
-| **10-Minute Demo Script** | — | — | [MD](docs/DEMO_SCRIPT.md) |
-
----
-
-## Tech Stack
-
-- **Frontend:** HTML5, CSS3, JavaScript (ES6+), React 18 (Vite), React Router, Axios, Recharts, Lucide React
-- **Backend:** Python, Django, Django REST Framework, SimpleJWT, drf-spectacular, Celery + Redis
-- **Database:** MySQL 8.0 (`PyMySQL`), with explicit `DB_ENGINE=sqlite` option for offline unit tests
-- **AI Layer:** Google Gemini Interactions API (`gemini-4-hydrogen`) or OpenAI (`gpt-4o-mini`) with resilient deterministic fallback
-- **Containers:** Docker & Docker Compose
+| Document | Link |
+| :--- | :--- |
+| **Round 2 Technical Note (≤ 2 pages)** | [docs/ROUND_2_NOTE.md](docs/ROUND_2_NOTE.md) |
+| **Round 2 Demo Script (≤ 8 min)** | [docs/ROUND_2_DEMO_SCRIPT.md](docs/ROUND_2_DEMO_SCRIPT.md) |
+| **Design Note** | [PDF](docs/DESIGN_NOTE.pdf) · [DOCX](docs/DESIGN_NOTE.docx) · [MD](docs/DESIGN_NOTE.md) |
+| **System Architecture** | [PDF](docs/ARCHITECTURE.pdf) · [DOCX](docs/ARCHITECTURE.docx) · [MD](docs/ARCHITECTURE.md) |
+| **Cost Note** | [PDF](docs/COST_NOTE.pdf) · [DOCX](docs/COST_NOTE.docx) · [MD](docs/COST_NOTE.md) |
+| **Test Results Report** | [PDF](docs/TEST_RESULTS.pdf) · [DOCX](docs/TEST_RESULTS.docx) · [MD](docs/TEST_RESULTS.md) |
