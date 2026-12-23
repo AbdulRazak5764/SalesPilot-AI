@@ -1,5 +1,5 @@
 import React from "react";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { ToastProvider } from "./context/ToastContext";
 import AppLayout from "./layouts/AppLayout";
@@ -15,9 +15,10 @@ import { GuidedWorkflowPage, IntegrationsPage, LeadResearchPage, OnboardingPage 
 
 function Protected({ children }) {
   const { user, loading } = useAuth();
+  const location = useLocation();
   if (loading) return <div style={{ padding: 40, textAlign: "center" }}>Loading SalesPilot AI...</div>;
   if (!user) return <Navigate to="/login" replace />;
-  if (user.onboarding_completed === false && window.location.pathname !== "/onboarding") {
+  if (user.onboarding_completed === false && location.pathname !== "/onboarding") {
     return <Navigate to="/onboarding" replace />;
   }
   return children;
