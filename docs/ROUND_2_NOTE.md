@@ -10,10 +10,10 @@
 Building directly on our Round 1 platform (`React 18 + Vite + Django REST + MySQL 8.0 + Redis/Celery + Docker Compose`), Round 2 replaces key stand-ins with real, safe, sandbox-bounded integrations:
 
 1. **Upgraded Real LLM Client (`backend/apps/agents/llm_client.py`):**
-   - Gemini Interactions API (`gemini-4-hydrogen`, `POST /v1beta/interactions`) and OpenAI (`gpt-4o-mini`).
+   - Gemini Interactions API (`gemini-3.5-flash-lite`, `POST /v1beta/interactions`) and OpenAI (`gpt-4o-mini`).
    - Structured JSON extraction (strips markdown fences) + required-key validation.
    - Bounded retries with exponential backoff on HTTP `429`, `5xx`, and request timeouts.
-   - Token & USD cost tracking added to `AgentExecution` (`input_tokens`, `output_tokens`, `cost_usd`).
+   - Token & USD cost logging emitted per live call via `LLM_USAGE` log lines (`$0.30 / $2.50` per 1M tokens for `gemini-3.5-flash-lite`, including `total_thought_tokens`). *(Note: `AgentExecution.cost_usd` DB columns exist for future wiring; current measured cost is collected from `LLM_USAGE` logs.)*
    - Transparent `deterministic-fallback` when credentials are missing or upstream APIs return transient errors.
 
 2. **Real Web Research with Prompt-Injection Defense (`backend/apps/leads/web_research.py`):**
@@ -60,8 +60,9 @@ All Round 1 tests (**20/20**) and Round 2 tests (**18/18**) run offline with moc
 | Deterministic scoring (20 leads) | `475.54 ms` | **Measured** |
 | Prompt-injection sanitizer (per snippet) | `2.6 ms` | **Measured** |
 | Automated unit tests (offline fallback) | `$0.00` | **Measured** |
-| LLM cost per full run (`gemini-4-hydrogen`, ~5.3k in / 3.15k out) | `~$0.0018` | **Estimated** |
-| LLM cost per full run (`gpt-4o-mini`, ~5.3k in / 3.15k out) | `~$0.0026` | **Estimated** |
+| LLM test call (`gemini-3.5-flash-lite`, `19` in / `9` out) | `$0.000028` | **Measured** (`$0.30/$2.50` per 1M) |
+| Est. full run (`gemini-3.5-flash-lite`, ~5.3k in / 3.15k out) | `~$0.0095` | **Estimated** |
+| Est. full run (`gpt-4o-mini`, ~5.3k in / 3.15k out) | `~$0.0026` | **Estimated** |
 | Web research (`duckduckgo`) | `$0.00` | **Estimated** |
 | Mailtrap Email Sandbox | `$0.00` (free sandbox tier) | **Estimated** |
 | Twilio WhatsApp Sandbox (per message) | `~$0.005` | **Estimated** |
@@ -77,7 +78,7 @@ All Round 1 tests (**20/20**) and Round 2 tests (**18/18**) run offline with moc
 | Approved test phone | `TwilioWhatsAppSandboxProvider` | **API Accepted (`queued`)** | Accepted by Twilio API using `TWILIO_CONTENT_SID` (SID: `MM5bf4f430735b0d7b0fa910fa3a157e91`). *Status `queued` confirms API acceptance, not handset delivery.* |
 | Unauthorized phone | `RecipientSafetyGuard` (Rule 9) | **Blocked (`blocked_rule_9`)** | `+919999999999` rejected before HTTP request. |
 | Automated test suite | Django TestCase | **59 / 59 Passed** | 20 Round 1 safety + 18 Round 2 integrations/Rule 9 + 7 auth/UI + 14 review regression tests (`0 failed, 0 errors`). |
-| Live LLM verification | `gemini:gemini-3.5-flash-lite` | **`is_live_llm=True`** | Structured JSON `{'ok': True}` parsed from `steps[]`, **measured** `19` input / `9` output (`28` total tokens), **`$0.000006`** est. cost, `7,705 ms`. |
+| Live LLM verification | `gemini:gemini-3.5-flash-lite` | **`is_live_llm=True`** | Structured JSON `{'ok': True}` parsed from `steps[]`, **measured** `19` input / `9` output (`28` total tokens), **`$0.000028`** (`$0.30/$2.50` per 1M), `7,705 ms`. |
 | Live web research | Tavily (`WEB_SEARCH_PROVIDER=tavily`) | **5 sources returned** | Real public URLs fetched for `Stripe` with prompt-injection sanitization active. |
 
 ---

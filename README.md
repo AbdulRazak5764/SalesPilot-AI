@@ -64,7 +64,7 @@ Infinitra-aligned branding, clear value proposition, dark mode support, and self
 
 | Capability | Provider | Safety / Resilience | Status |
 | :--- | :--- | :--- | :--- |
-| **LLM** | Gemini (`gemini-4-hydrogen`) / OpenAI (`gpt-4o-mini`) | Bounded retries, backoff, JSON validation, token & USD cost tracking, deterministic fallback | Configured |
+| **LLM** | Gemini (`gemini-3.5-flash-lite`) / OpenAI (`gpt-4o-mini`) | Bounded retries, backoff, JSON validation, `LLM_USAGE` token/cost logging, deterministic fallback | **Live Verified (`gemini-3.5-flash-lite`)** |
 | **Web Research** | **Tavily** / **SerpAPI** / DuckDuckGo | Source URLs saved, `unknown` marking, indirect prompt-injection sanitization | **Live Verified (Tavily)** |
 | **Email Sandbox** | **Mailtrap SMTP Sandbox** (or API) | Rule 9 allowlist checked *before* SMTP/HTTP, idempotency key | **Live Verified** |
 | **WhatsApp Sandbox** | **Twilio WhatsApp Sandbox** (`ContentSid`) | Rule 9 E.164 allowlist checked *before* HTTP, SID logging | **API Accepted (`queued`)** |

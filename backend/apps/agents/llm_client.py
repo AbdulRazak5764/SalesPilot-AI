@@ -24,9 +24,9 @@ GEMINI_INTERACTIONS_URL = "https://generativelanguage.googleapis.com/v1beta/inte
 
 # Published indicative per-1M token pricing (USD) — clearly marked as estimated.
 MODEL_PRICING_PER_1M = {
-    "gemini:gemini-3.5-flash-lite": (0.10, 0.40),
-    "gemini:gemini-4-hydrogen": (0.10, 0.40),
-    "gemini:gemini-3.8-flash": (0.10, 0.40),
+    "gemini:gemini-3.5-flash-lite": (0.30, 2.50),
+    "gemini:gemini-4-hydrogen": (0.30, 2.50),
+    "gemini:gemini-3.8-flash": (0.30, 2.50),
     "gemini:gemini-2.0-flash": (0.10, 0.40),
     "openai:gpt-4o-mini": (0.15, 0.60),
     "openai:gpt-4o": (2.50, 10.00),
@@ -179,8 +179,10 @@ def call_llm_json_detailed(
                 usage = body.get("usage") or {}
                 in_tok = int(usage.get("total_input_tokens") or usage.get("input_tokens") or est_in)
                 out_tok = int(usage.get("total_output_tokens") or usage.get("output_tokens") or max(20, len(text) // 4))
+                out_tok += int(usage.get("total_thought_tokens") or 0)
                 tot_tok = int(usage.get("total_tokens") or (in_tok + out_tok))
                 cost = estimate_cost_usd(model_label, in_tok, out_tok)
+                logger.warning("LLM_USAGE %s in=%s out=%s cost=%s", model_label, in_tok, out_tok, cost)
                 return LLMCallResult(
                     data=data,
                     model_used=model_label,
@@ -235,6 +237,7 @@ def call_llm_json_detailed(
                 out_tok = int(getattr(usage, "completion_tokens", max(20, len(content) // 4)) or 20)
                 tot_tok = int(getattr(usage, "total_tokens", in_tok + out_tok) or (in_tok + out_tok))
                 cost = estimate_cost_usd(model_label, in_tok, out_tok)
+                logger.warning("LLM_USAGE %s in=%s out=%s cost=%s", model_label, in_tok, out_tok, cost)
                 return LLMCallResult(
                     data=data,
                     model_used=model_label,
