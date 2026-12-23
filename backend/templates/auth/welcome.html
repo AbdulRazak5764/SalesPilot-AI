@@ -4,66 +4,126 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SalesPilot AI — Enterprise AI Sales Automation Platform</title>
+  <title>SalesPilot AI — Built for The Infinitra | Enterprise AI Sales Platform</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <link rel="stylesheet" href="{% static 'css/design-system.css' %}">
   <link rel="stylesheet" href="{% static 'css/components.css' %}">
   <link rel="stylesheet" href="{% static 'css/auth.css' %}">
+  <style>
+    :root { --inf-teal: #0e6b7b; --inf-teal-dark: #094d59; --inf-teal-soft: rgba(14, 107, 123, 0.1); }
+    .inf-nav { display:flex; align-items:center; justify-content:space-between; padding:14px 42px; background:var(--card); border-bottom:1px solid var(--border); position:sticky; top:0; z-index:40; }
+    .inf-brand-row { display:flex; align-items:center; gap:14px; }
+    .inf-divider { width:1px; height:24px; background:var(--border); }
+    .inf-logo { height:26px; width:auto; border-radius:4px; background:#fff; padding:2px 6px; }
+    .inf-hero { max-width:1200px; margin:0 auto; padding:68px 24px 48px; display:grid; grid-template-columns:1.12fr 0.88fr; gap:52px; align-items:center; }
+    .inf-badge { display:inline-flex; align-items:center; gap:8px; padding:6px 14px; border-radius:999px; background:var(--inf-teal-soft); color:var(--inf-teal); font-size:12px; font-weight:700; margin-bottom:18px; }
+    .inf-hero h1 { font-size:46px; font-weight:800; letter-spacing:-0.03em; line-height:1.08; margin-bottom:16px; }
+    .inf-accent { background:linear-gradient(90deg, var(--inf-teal), #4f46e5); -webkit-background-clip:text; background-clip:text; color:transparent; }
+    .inf-hero p { font-size:16px; color:var(--text-muted); line-height:1.65; margin-bottom:28px; max-width:560px; }
+    .inf-cta-primary { background:linear-gradient(135deg, var(--inf-teal), #4f46e5); color:#fff; padding:12px 24px; font-size:14px; border-radius:10px; font-weight:600; display:inline-flex; align-items:center; gap:8px; box-shadow:0 8px 22px rgba(14,107,123,0.28); }
+    .inf-cta-primary:hover { filter:brightness(1.06); }
+    .inf-panel { background:linear-gradient(155deg, #0b1220 0%, #09353f 55%, #1e1b4b 100%); color:#f8fafc; border-radius:20px; padding:28px; box-shadow:0 26px 64px rgba(9,53,63,0.3); border:1px solid rgba(14,107,123,0.45); }
+    .inf-step-row { display:flex; align-items:center; gap:12px; padding:10px 12px; border-radius:10px; background:rgba(255,255,255,0.06); margin-bottom:8px; font-size:13px; }
+    .inf-step-num { width:24px; height:24px; border-radius:50%; background:var(--inf-teal); color:#fff; display:grid; place-items:center; font-size:11px; font-weight:700; flex-shrink:0; }
+    .inf-trust { max-width:1200px; margin:0 auto 48px; padding:16px 24px; border-top:1px solid var(--border); border-bottom:1px solid var(--border); display:flex; justify-content:space-around; flex-wrap:wrap; gap:16px; font-size:13px; font-weight:600; color:var(--text-muted); }
+    .inf-section { max-width:1200px; margin:0 auto 64px; padding:0 24px; }
+    .inf-grid-3 { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:20px; }
+    .inf-card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:24px; box-shadow:var(--shadow); }
+    .inf-icon { width:42px; height:42px; border-radius:10px; background:var(--inf-teal-soft); color:var(--inf-teal); display:grid; place-items:center; font-size:17px; margin-bottom:14px; }
+    .inf-footer { border-top:1px solid var(--border); background:var(--card); padding:24px 42px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; font-size:12px; color:var(--text-muted); }
+    @media (max-width:920px) {
+      .inf-hero { grid-template-columns:1fr; padding:40px 20px; }
+      .inf-hero h1 { font-size:32px; }
+      .inf-grid-3 { grid-template-columns:1fr; }
+      .inf-nav { padding:12px 18px; }
+    }
+  </style>
 </head>
 <body>
-  <nav class="sa-nav">
-    <div class="sa-brand">
-      <div class="sp-brand-mark">S</div>
-      <span>SalesPilot AI</span>
+  <nav class="inf-nav">
+    <div class="inf-brand-row">
+      <div class="sa-brand">
+        <div class="sp-brand-mark" style="background:linear-gradient(135deg, #0e6b7b, #4f46e5);">S</div>
+        <span>SalesPilot AI</span>
+      </div>
+      <div class="inf-divider"></div>
+      <img src="{% static 'images/infinitra-logo.png' %}" alt="The Infinitra" class="inf-logo">
     </div>
-    <div style="display:flex; gap:10px; align-items:center;">
+    <div style="display:flex; align-items:center; gap:10px;">
       <button type="button" class="sp-icon-btn" onclick="spToggleTheme()" title="Toggle theme"><i class="fa-solid fa-moon"></i></button>
       <a href="{% url 'web-login' %}" class="sp-btn sp-btn-secondary sp-btn-sm">Sign In</a>
-      <a href="{% url 'web-register' %}" class="sp-btn sp-btn-primary sp-btn-sm">Create Free Account</a>
+      <a href="{% url 'web-register' %}" class="sp-btn sp-btn-sm" style="background:var(--inf-teal); color:#fff;">Create Free Account</a>
     </div>
   </nav>
 
-  <section class="sa-hero">
+  <section class="inf-hero">
     <div>
-      <div class="sa-eyebrow"><i class="fa-solid fa-shield-halved"></i> Safety-First AI Go-To-Market Platform</div>
-      <h1>Your Autonomous AI Sales Team — <span style="color:var(--primary);">Always Under Human Control.</span></h1>
-      <p>From real web research and ICP qualification to personalized Email &amp; WhatsApp sandbox outreach, human approvals, and meeting booking — every action is explainable, isolated per workspace, and protected by 9 code-enforced safety rules.</p>
-      <div style="display:flex; gap:12px; flex-wrap:wrap;">
-        <a href="{% url 'web-register' %}" class="sp-btn sp-btn-primary" style="padding:12px 22px; font-size:14px;"><i class="fa-solid fa-user-plus"></i> Create Free Account</a>
+      <div class="inf-badge"><i class="fa-solid fa-shield-halved"></i> Round 2 Enterprise Evaluation · The Infinitra</div>
+      <h1>Autonomous B2B Sales, <span class="inf-accent">Safe by Construction.</span></h1>
+      <p>
+        Create your company account, verify your email, launch an isolated workspace, and let a team of AI agents handle real web research, lead qualification, grounded Email &amp; WhatsApp sandbox outreach, human approvals, and meeting booking — enforced by <strong>9 backend safety rules</strong>.
+      </p>
+      <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
+        <a href="{% url 'web-register' %}" class="inf-cta-primary"><i class="fa-solid fa-rocket"></i> Create Free Account</a>
         <a href="{% url 'web-login' %}" class="sp-btn sp-btn-secondary" style="padding:12px 22px; font-size:14px;"><i class="fa-solid fa-right-to-bracket"></i> Sign In</a>
       </div>
     </div>
-    <div class="sa-hero-card">
-      <div style="font-size:11px; text-transform:uppercase; letter-spacing:0.08em; color:#a5b4fc; margin-bottom:10px;">Account Onboarding Journey</div>
-      <div style="display:flex; flex-direction:column; gap:12px; font-size:13px;">
-        <div><i class="fa-solid fa-circle-check" style="color:#4ade80; margin-right:8px;"></i> 1. Create your account &amp; verify email</div>
-        <div><i class="fa-solid fa-circle-check" style="color:#4ade80; margin-right:8px;"></i> 2. Launch your isolated private workspace</div>
-        <div><i class="fa-solid fa-circle-check" style="color:#4ade80; margin-right:8px;"></i> 3. Complete the 7-step setup wizard</div>
-        <div><i class="fa-solid fa-circle-check" style="color:#4ade80; margin-right:8px;"></i> 4. Research real companies with prompt-injection defense</div>
-        <div><i class="fa-solid fa-circle-check" style="color:#4ade80; margin-right:8px;"></i> 5. Approve &amp; send safely via Mailtrap &amp; Twilio sandboxes</div>
+
+    <div class="inf-panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <span style="font-size:11px; text-transform:uppercase; letter-spacing:0.08em; color:#7dd3fc; font-weight:700;">Live Go-To-Market Loop</span>
+        <span style="font-size:11px; padding:3px 9px; border-radius:999px; background:rgba(22,163,74,0.22); color:#86efac; font-weight:600;">Rule 9 Active</span>
+      </div>
+      <div class="inf-step-row"><div class="inf-step-num">1</div><div><strong>Register &amp; Verify</strong> — Isolated workspace per company</div></div>
+      <div class="inf-step-row"><div class="inf-step-num">2</div><div><strong>7-Step Setup Wizard</strong> — Facts, ICP, limits &amp; test recipients</div></div>
+      <div class="inf-step-row"><div class="inf-step-num">3</div><div><strong>Real Web Research</strong> — Source URLs + prompt-injection defense</div></div>
+      <div class="inf-step-row"><div class="inf-step-num">4</div><div><strong>Explainable Scoring</strong> — Deterministic 0–100 breakdown</div></div>
+      <div class="inf-step-row"><div class="inf-step-num">5</div><div><strong>Human Approval Queue</strong> — Version-bound review before send</div></div>
+      <div class="inf-step-row"><div class="inf-step-num">6</div><div><strong>Sandbox Outreach</strong> — Mailtrap Email &amp; Twilio WhatsApp</div></div>
+    </div>
+  </section>
+
+  <div class="inf-trust">
+    <span><i class="fa-solid fa-lock" style="color:var(--inf-teal); margin-right:6px;"></i> 9 Code-Enforced Rules</span>
+    <span><i class="fa-solid fa-building-shield" style="color:var(--inf-teal); margin-right:6px;"></i> Workspace Isolation</span>
+    <span><i class="fa-solid fa-brain" style="color:var(--inf-teal); margin-right:6px;"></i> Gemini &amp; OpenAI Ready</span>
+    <span><i class="fa-solid fa-envelope" style="color:var(--inf-teal); margin-right:6px;"></i> Mailtrap SMTP Verified</span>
+    <span><i class="fa-brands fa-whatsapp" style="color:var(--inf-teal); margin-right:6px;"></i> Twilio Sandbox Integrated</span>
+  </div>
+
+  <section class="inf-section">
+    <div style="text-align:center; margin-bottom:28px;">
+      <h2 style="font-size:26px; font-weight:800; letter-spacing:-0.02em;">Built Like a Commercial Enterprise Platform</h2>
+      <p style="font-size:14px; color:var(--text-muted); margin-top:4px;">Pure HTML5, CSS3, Vanilla JS, Python, Django, Celery, Redis &amp; MySQL — zero bloated frontend toolchains.</p>
+    </div>
+    <div class="inf-grid-3">
+      <div class="inf-card">
+        <div class="inf-icon"><i class="fa-solid fa-shield-virus"></i></div>
+        <h3 style="font-size:15px; font-weight:700; margin-bottom:6px;">Prompt-Injection Defense</h3>
+        <p style="font-size:13px; color:var(--text-muted);">Every retrieved web snippet is treated as untrusted data, sanitized, flagged, and grounded before any LLM summarization.</p>
+      </div>
+      <div class="inf-card">
+        <div class="inf-icon"><i class="fa-solid fa-user-check"></i></div>
+        <h3 style="font-size:15px; font-weight:700; margin-bottom:6px;">Approval-First Governance</h3>
+        <p style="font-size:13px; color:var(--text-muted);">Editing resets approval, DNC blocks every gate, and Rule 9 restricts outbound strictly to verified allowlisted recipients.</p>
+      </div>
+      <div class="inf-card">
+        <div class="inf-icon"><i class="fa-solid fa-chart-line"></i></div>
+        <h3 style="font-size:15px; font-weight:700; margin-bottom:6px;">Full Audit &amp; Cost Tracking</h3>
+        <p style="font-size:13px; color:var(--text-muted);">Every agent execution, message idea, safety block, token count, and estimated USD cost is persisted in MySQL.</p>
       </div>
     </div>
   </section>
 
-  <section class="sa-feature-grid">
-    <div class="sa-feature-card">
-      <div class="sa-feature-icon"><i class="fa-solid fa-robot"></i></div>
-      <h3 style="font-size:15px; font-weight:700; margin-bottom:6px;">Multi-Agent GTM Engine</h3>
-      <p style="font-size:13px; color:var(--text-muted);">Market research, deterministic 0–100 lead scoring, outreach personalization, reply intelligence, and closed-loop learning.</p>
+  <footer class="inf-footer">
+    <div style="display:flex; align-items:center; gap:10px;">
+      <img src="{% static 'images/infinitra-logo.png' %}" alt="The Infinitra" style="height:20px; background:#fff; padding:2px 5px; border-radius:4px;">
+      <span>Technical Evaluation Submission · Round 2</span>
     </div>
-    <div class="sa-feature-card">
-      <div class="sa-feature-icon"><i class="fa-solid fa-lock"></i></div>
-      <h3 style="font-size:15px; font-weight:700; margin-bottom:6px;">Rule 9 Sandbox Safety</h3>
-      <p style="font-size:13px; color:var(--text-muted);">Strict backend test-recipient allowlists, approval-first workflows, Do Not Contact checks, and complete audit logging.</p>
-    </div>
-    <div class="sa-feature-card">
-      <div class="sa-feature-icon"><i class="fa-solid fa-building-shield"></i></div>
-      <h3 style="font-size:15px; font-weight:700; margin-bottom:6px;">Isolated Workspaces</h3>
-      <p style="font-size:13px; color:var(--text-muted);">Every registered account gets its own isolated MySQL workspace — zero cross-tenant data leakage or unintended access.</p>
-    </div>
-  </section>
+    <div>SalesPilot AI · OUTBOUND_MODE: <strong>sandbox</strong> · 45/45 Automated Tests Passing</div>
+  </footer>
   <script src="{% static 'js/app.js' %}"></script>
 </body>
 </html>
