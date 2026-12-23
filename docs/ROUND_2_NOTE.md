@@ -83,6 +83,7 @@ All Round 1 tests (**20/20**) and Round 2 tests (**18/18**) run offline with moc
 
 ## 5. Known Limitations (Honest Disclosure)
 
+- **Lead Discovery vs. Web Research:** `LeadDiscoveryAgent` seeds a curated fictional candidate pool for repeatable demo intake; **real web research** (Tavily / SerpAPI / DuckDuckGo) runs live on any company manually added in `/research/`.
 - **Phone, CRM & Meeting Booking:** Remain simulated stand-ins while Email (Mailtrap SMTP) and WhatsApp (Twilio Sandbox) use real provider sandboxes.
 - **Twilio `queued` Status:** Confirms API acceptance by Twilio, not final handset delivery receipt.
 - **No Inbound Webhooks:** Replies currently enter through the UI / simulator rather than public email/WhatsApp webhook endpoints.

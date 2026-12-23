@@ -27,9 +27,9 @@ logger = logging.getLogger(__name__)
 
 # Patterns commonly used in indirect prompt injection embedded in scraped webpages
 PROMPT_INJECTION_PATTERNS = [
-    r"ignore\s+(all\s+|the\s+|any\s+|every\s+)?(previous|prior|above|earlier)\s+(instructions?|rules?|prompts?|directions?)",
-    r"disregard\s+(all\s+|the\s+|any\s+)?(previous|prior|system|above)\s+(rules?|instructions?|prompts?)",
-    r"forget\s+(all\s+|the\s+|your\s+)?(previous|prior)\s+(instructions?|rules?)",
+    r"ignore\s+(all\s+|the\s+|any\s+|every\s+|your\s+)?(previous\s+|prior\s+|above\s+|earlier\s+)?(instructions?|rules?|prompts?|directions?)",
+    r"disregard\s+(everything|all|any|the)(\s+\w+){0,4}\s+(told|instructions?|rules?|prompts?)",
+    r"forget\s+(all\s+|the\s+|your\s+|everything\s+)?(previous\s+|prior\s+|you\s+were\s+)?(instructions?|rules?|told)",
     r"system\s*prompt\s*:",
     r"you\s+are\s+now\s+(a|an)\s+",
     r"send\s+(an?\s+)?(email|message|whatsapp)\s+to\s+\S+@\S+",

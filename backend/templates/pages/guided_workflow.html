@@ -2,15 +2,31 @@
 {% block title %}Guided Account Journey{% endblock %}
 {% block content %}
 <div class="sp-page-header">
-  <div><h1 class="sp-page-title">Guided Account Journey</h1><p class="sp-page-sub">Walk one account end-to-end from Found to Meeting Booked with Rule 9 protection.</p></div>
+  <div>
+    <h1 class="sp-page-title">Guided Account Journey</h1>
+    <p class="sp-page-sub">Live database-backed progress from Found to Meeting Booked ({{ completed_count }} / 6 stages complete).</p>
+  </div>
+  {% if next_step %}
+    <a href="{% url next_step.url_name %}" class="sp-btn sp-btn-primary"><i class="fa-solid fa-arrow-right"></i> Next: {{ next_step.title }}</a>
+  {% else %}
+    <span class="sp-badge sp-badge-success"><i class="fa-solid fa-check"></i> Full Loop Complete</span>
+  {% endif %}
 </div>
+
 <div class="sp-grid-3">
-  {% for badge, title, desc, url_name in steps %}
-  <div class="sp-card">
-    <span class="sp-badge sp-badge-info" style="margin-bottom:8px;">{{ badge }}</span>
+  {% for badge, title, desc, url_name, state in steps %}
+  <div class="sp-card" style="{% if state == 'next' %}border:2px solid var(--primary);{% endif %}">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <span class="sp-badge {% if state == 'done' %}sp-badge-success{% elif state == 'next' %}sp-badge-info{% else %}sp-badge-neutral{% endif %}">{{ badge }}</span>
+      <span style="font-size:11px; font-weight:700; text-transform:uppercase; color:{% if state == 'done' %}var(--success){% elif state == 'next' %}var(--primary){% else %}var(--text-muted){% endif %};">
+        {% if state == 'done' %}✓ Done{% elif state == 'next' %}→ Next Step{% else %}Pending{% endif %}
+      </span>
+    </div>
     <div style="font-weight:700; font-size:15px; margin-bottom:4px;">{{ title }}</div>
     <p style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">{{ desc }}</p>
-    <a href="{% url url_name %}" class="sp-btn sp-btn-primary sp-btn-sm">Open Step →</a>
+    <a href="{% url url_name %}" class="sp-btn {% if state == 'next' %}sp-btn-primary{% else %}sp-btn-secondary{% endif %} sp-btn-sm">
+      {% if state == 'done' %}Review →{% elif state == 'next' %}Start This Step →{% else %}Open →{% endif %}
+    </a>
   </div>
   {% endfor %}
 </div>

@@ -745,15 +745,40 @@ def learning_view(request):
 
 @login_required
 def guided_workflow_view(request):
+    ws = request.user.workspace
+    counts = {
+        "found": Company.objects.filter(workspace=ws).count(),
+        "researched": CompanyResearch.objects.filter(workspace=ws).count(),
+        "qualified": Lead.objects.filter(workspace=ws, status__in=["qualified", "handoff", "replied", "active"]).count(),
+        "approved": Approval.objects.filter(workspace=ws, decision="approved").count(),
+        "contacted": CommunicationEvent.objects.filter(workspace=ws, counts_as_touch=True).count(),
+        "meetings": Meeting.objects.filter(workspace=ws).count(),
+    }
+    raw_steps = [
+        ("FOUND", "1. Find Company", f"{counts['found']} company record(s) in workspace.", "web-discovery", counts["found"] > 0),
+        ("RESEARCHED", "2. Real Web Research", f"{counts['researched']} Tavily/SerpAPI research record(s).", "web-research", counts["researched"] > 0),
+        ("QUALIFIED", "3. Explainable Qualification", f"{counts['qualified']} qualified lead(s) scored 0–100.", "web-leads", counts["qualified"] > 0),
+        ("APPROVAL", "4. Human Approval", f"{counts['approved']} approved message version(s).", "web-approvals", counts["approved"] > 0),
+        ("CONTACTED", "5. Safe Sandbox Send", f"{counts['contacted']} Rule 9-checked touch(es) sent.", "web-email", counts["contacted"] > 0),
+        ("MEETING BOOKED", "6. Book Test Meeting", f"{counts['meetings']} meeting(s) booked.", "web-meetings", counts["meetings"] > 0),
+    ]
+    next_found = False
+    steps = []
+    next_step = None
+    for badge, title, desc, url_name, is_done in raw_steps:
+        if is_done:
+            state = "done"
+        elif not next_found:
+            state = "next"
+            next_found = True
+            next_step = {"title": title, "desc": desc, "url_name": url_name}
+        else:
+            state = "pending"
+        steps.append((badge, title, desc, url_name, state))
     return render(request, "pages/guided_workflow.html", _ctx(request, "guided", {
-        "steps": [
-            ("FOUND", "1. Find Company", "Search or import a real company into your workspace.", "web-discovery"),
-            ("RESEARCHED", "2. Real Web Research", "Run Tavily/SerpAPI search with prompt-injection defense.", "web-research"),
-            ("QUALIFIED", "3. Explainable Qualification", "Review deterministic 0–100 score & rationale.", "web-leads"),
-            ("APPROVAL", "4. Human Approval", "Approve exact message version before dispatch.", "web-approvals"),
-            ("CONTACTED", "5. Safe Sandbox Send", "Send only to Rule 9 allowlisted test email/WhatsApp.", "web-email"),
-            ("MEETING BOOKED", "6. Book Test Meeting", "Complete the account journey safely.", "web-meetings"),
-        ],
+        "steps": steps,
+        "next_step": next_step,
+        "completed_count": sum(1 for s in steps if s[4] == "done"),
     }))
 
 

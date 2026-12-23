@@ -100,6 +100,7 @@ class TeamListView(views.APIView):
         return Response(UserSerializer(users, many=True).data)
 
     def post(self, request):
+        import secrets
         # SECURITY FIX #2: Only workspace OWNER may invite/create team members
         if request.user.role != User.Role.OWNER:
             return Response({"detail": "Only a workspace Owner may add team members."}, status=403)
@@ -108,7 +109,7 @@ class TeamListView(views.APIView):
         email = (request.data.get("email") or "").strip().lower()
         full_name = (request.data.get("full_name") or "").strip()
         role = request.data.get("role", User.Role.REP)
-        password = request.data.get("password") or "DemoPass123!"
+        password = (request.data.get("password") or "").strip() or secrets.token_urlsafe(16)
         if not email or not full_name:
             return Response({"detail": "email and full_name are required."}, status=400)
         if User.objects.filter(email=email).exists():
@@ -128,11 +129,15 @@ class SettingsView(views.APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
+        if not request.user.workspace_id:
+            return Response({"detail": "Create a workspace first."}, status=400)
         obj, _ = WorkspaceSettings.objects.get_or_create(workspace=request.user.workspace)
         return Response(WorkspaceSettingsSerializer(obj).data)
 
     def patch(self, request):
         # SECURITY FIX #2: Only workspace OWNER may change safety rules & limits
+        if not request.user.workspace_id:
+            return Response({"detail": "Create a workspace first."}, status=400)
         if request.user.role != User.Role.OWNER:
             return Response({"detail": "Only a workspace Owner may modify safety settings."}, status=403)
         obj, _ = WorkspaceSettings.objects.get_or_create(workspace=request.user.workspace)
@@ -190,6 +195,8 @@ class OnboardingCompleteView(views.APIView):
         from apps.communications.recipient_guard import is_valid_email, is_valid_phone
 
         u = request.user
+        if not u.workspace_id:
+            return Response({"detail": "Create a workspace before completing onboarding."}, status=400)
         data = dict(u.onboarding_data or {})
         if isinstance(request.data.get("onboarding_data"), dict):
             data.update(request.data["onboarding_data"])
@@ -234,13 +241,15 @@ class OnboardingCompleteView(views.APIView):
             },
         )
 
-        ws_settings, _ = WorkspaceSettings.objects.get_or_create(workspace=u.workspace)
-        if data.get("daily_send_limit"):
-            ws_settings.daily_send_limit = max(1, int(data["daily_send_limit"]))
-        if data.get("monthly_send_limit"):
-            ws_settings.monthly_send_limit = max(1, int(data["monthly_send_limit"]))
-        ws_settings.require_human_approval = True
-        ws_settings.save()
+        # Only workspace OWNER may modify WorkspaceSettings send limits via onboarding!
+        if u.role == User.Role.OWNER:
+            ws_settings, _ = WorkspaceSettings.objects.get_or_create(workspace=u.workspace)
+            if data.get("daily_send_limit"):
+                ws_settings.daily_send_limit = max(1, min(1000, int(data["daily_send_limit"])))
+            if data.get("monthly_send_limit"):
+                ws_settings.monthly_send_limit = max(1, min(10000, int(data["monthly_send_limit"])))
+            ws_settings.require_human_approval = True
+            ws_settings.save()
 
         u.onboarding_data = data
         u.onboarding_step = 7

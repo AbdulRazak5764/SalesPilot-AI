@@ -378,8 +378,9 @@ class ReplyIntelligenceAgent:
             if llm_data and llm_data.get("classification"):
                 return llm_data, model_used, tokens, {"contact": contact_name, "preview": body[:80]}
 
+            import re as _re
             lower = (body or "").lower()
-            # FIX #3: Check negative / unsubscribe / OOO BEFORE positive ("not interested" contains "interested"!)
+            # FIX #3: Check negative / unsubscribe / OOO BEFORE positive ("not really interested" contains "interested"!)
             if any(w in lower for w in ("unsubscribe", "remove me", "stop emailing", "opt out", "do not contact")):
                 res = {
                     "classification": Reply.Classification.UNSUBSCRIBE,
@@ -387,7 +388,7 @@ class ReplyIntelligenceAgent:
                     "recommended_action": "Immediately add to Do Not Contact list and stop all sequences.",
                     "drafted_response": "Understood — you have been removed from our outreach list.",
                 }
-            elif any(w in lower for w in ("not interested", "no thanks", "no thank you", "not a fit", "stop contacting", "don't contact", "do not email", "please pass", "pass for now", "never interested")):
+            elif _re.search(r"\bnot\s+(\w+\s+){0,2}interested\b|\bno\s+thanks?\b|\bnot\s+a\s+fit\b|\bnever\s+interested\b|\bplease\s+pass\b|\bstop\s+contacting\b|\bdon't\s+contact\b|\bdo\s+not\s+email\b", lower):
                 res = {
                     "classification": Reply.Classification.NEGATIVE,
                     "confidence": 0.94,
