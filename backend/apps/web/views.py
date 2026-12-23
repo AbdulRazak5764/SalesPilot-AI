@@ -301,27 +301,29 @@ def onboarding_view(request):
                 messages.error(request, f"Invalid test phone (use E.164 like +918919701520): {data['test_phone']}")
                 return redirect("/onboarding/?step=6")
 
-            if data.get("business_name"):
-                BusinessProfile.objects.update_or_create(
-                    workspace=u.workspace,
-                    defaults={
-                        "name": data["business_name"],
-                        "industry": data.get("industry", "B2B Software"),
-                        "website": data.get("website", ""),
-                        "description": data.get("description", ""),
-                    },
-                )
-            if data.get("approved_fact"):
-                KnowledgeFact.objects.get_or_create(
-                    workspace=u.workspace, fact_code="ONB-001",
-                    defaults={"category": KnowledgeFact.Category.CAPABILITY, "statement": data["approved_fact"], "is_approved": True},
-                )
-            ws_settings, _ = WorkspaceSettings.objects.get_or_create(workspace=u.workspace)
-            if data.get("daily_send_limit"):
-                ws_settings.daily_send_limit = max(1, int(data["daily_send_limit"]))
-            if data.get("monthly_send_limit"):
-                ws_settings.monthly_send_limit = max(1, int(data["monthly_send_limit"]))
-            ws_settings.save()
+            # Only workspace OWNER may update BusinessProfile, KnowledgeFact, or WorkspaceSettings
+            if u.role == User.Role.OWNER:
+                if data.get("business_name"):
+                    BusinessProfile.objects.update_or_create(
+                        workspace=u.workspace,
+                        defaults={
+                            "name": data["business_name"],
+                            "industry": data.get("industry", "B2B Software"),
+                            "website": data.get("website", ""),
+                            "description": data.get("description", ""),
+                        },
+                    )
+                if data.get("approved_fact"):
+                    KnowledgeFact.objects.get_or_create(
+                        workspace=u.workspace, fact_code="ONB-001",
+                        defaults={"category": KnowledgeFact.Category.CAPABILITY, "statement": data["approved_fact"], "is_approved": True},
+                    )
+                ws_settings, _ = WorkspaceSettings.objects.get_or_create(workspace=u.workspace)
+                if data.get("daily_send_limit"):
+                    ws_settings.daily_send_limit = max(1, min(1000, int(data["daily_send_limit"])))
+                if data.get("monthly_send_limit"):
+                    ws_settings.monthly_send_limit = max(1, min(10000, int(data["monthly_send_limit"])))
+                ws_settings.save()
 
             u.onboarding_data = data
             u.onboarding_step = 7
@@ -357,6 +359,9 @@ def business_view(request):
         defaults={"name": "HireFlow AI", "description": "Fictional recruitment workflow automation software."},
     )
     if request.method == "POST":
+        if request.user.role != User.Role.OWNER:
+            messages.error(request, "Only a workspace Owner may edit the Business Profile.")
+            return redirect("web-business")
         for field in ("name", "industry", "website", "tagline", "description", "value_proposition", "target_region"):
             setattr(profile, field, request.POST.get(field, "").strip())
         profile.save()
@@ -370,6 +375,9 @@ def business_view(request):
 def knowledge_view(request):
     ws = request.user.workspace
     if request.method == "POST":
+        if request.user.role != User.Role.OWNER:
+            messages.error(request, "Only a workspace Owner may add or edit approved knowledge facts.")
+            return redirect("web-knowledge")
         code = (request.POST.get("fact_code") or "").strip().upper()
         stmt = (request.POST.get("statement") or "").strip()
         cat = request.POST.get("category") or "capability"

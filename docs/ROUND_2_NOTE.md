@@ -76,7 +76,7 @@ All Round 1 tests (**20/20**) and Round 2 tests (**18/18**) run offline with moc
 | Unauthorized email | `RecipientSafetyGuard` (Rule 9) | **Blocked (`blocked_rule_9`)** | `real.prospect@bigcorp.com` rejected before opening SMTP connection. |
 | Approved test phone | `TwilioWhatsAppSandboxProvider` | **API Accepted (`queued`)** | Accepted by Twilio API using `TWILIO_CONTENT_SID` (SID: `MM5bf4f430735b0d7b0fa910fa3a157e91`). *Status `queued` confirms API acceptance, not handset delivery.* |
 | Unauthorized phone | `RecipientSafetyGuard` (Rule 9) | **Blocked (`blocked_rule_9`)** | `+919999999999` rejected before HTTP request. |
-| Automated test suite | Django TestCase | **54 / 54 Passed** | 20 Round 1 safety + 18 Round 2 integrations/Rule 9 + 7 auth/UI + 9 review regression tests (`0 failed, 0 errors`). |
+| Automated test suite | Django TestCase | **58 / 58 Passed** | 20 Round 1 safety + 18 Round 2 integrations/Rule 9 + 7 auth/UI + 13 review regression tests (`0 failed, 0 errors`). |
 | Live web research | Tavily (`WEB_SEARCH_PROVIDER=tavily`) | **5 sources returned** | Real public URLs fetched for `Stripe` with prompt-injection sanitization active. |
 
 ---
@@ -84,6 +84,9 @@ All Round 1 tests (**20/20**) and Round 2 tests (**18/18**) run offline with moc
 ## 5. Known Limitations (Honest Disclosure)
 
 - **Lead Discovery vs. Web Research:** `LeadDiscoveryAgent` seeds a curated fictional candidate pool for repeatable demo intake; **real web research** (Tavily / SerpAPI / DuckDuckGo) runs live on any company manually added in `/research/`.
+- **Guided Journey Scope:** `/guided-workflow/` displays **workspace-level counts** per stage rather than tracking one single named account end-to-end.
+- **Fallback Reply Classifier:** When the LLM is unavailable, reply classification uses keyword/regex rules; phrasing like `"Stop. Never message me again"` currently falls back to `unclear` (still pausing the sequence safely).
+- **Gemini Live Status:** Direct calls to `gemini-4-hydrogen` on `/v1beta/interactions` returned `HTTP 503` during verification, so live Gemini output is not yet verified (`deterministic-fallback` engaged cleanly after 3 retries).
 - **Phone, CRM & Meeting Booking:** Remain simulated stand-ins while Email (Mailtrap SMTP) and WhatsApp (Twilio Sandbox) use real provider sandboxes.
 - **Twilio `queued` Status:** Confirms API acceptance by Twilio, not final handset delivery receipt.
 - **No Inbound Webhooks:** Replies currently enter through the UI / simulator rather than public email/WhatsApp webhook endpoints.

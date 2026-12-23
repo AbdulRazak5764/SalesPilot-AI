@@ -219,30 +219,30 @@ class OnboardingCompleteView(views.APIView):
         if test_phone and not is_valid_phone(test_phone):
             return Response({"detail": f"Invalid test phone number (use E.164 like +14155550100): '{test_phone}'."}, status=400)
 
-        # Persist business profile & approved fact updates into the workspace
-        BusinessProfile.objects.update_or_create(
-            workspace=u.workspace,
-            defaults={
-                "name": biz_name,
-                "industry": data.get("industry", "B2B Software"),
-                "website": data.get("website", ""),
-                "description": desc,
-                "value_proposition": data.get("value_proposition", ""),
-            },
-        )
-
-        KnowledgeFact.objects.get_or_create(
-            workspace=u.workspace,
-            fact_code="ONB-001",
-            defaults={
-                "category": KnowledgeFact.Category.CAPABILITY,
-                "statement": approved_fact,
-                "is_approved": True,
-            },
-        )
-
-        # Only workspace OWNER may modify WorkspaceSettings send limits via onboarding!
+        # Persist business profile, approved fact & limits ONLY for workspace OWNER
+        # (prevents REP from overwriting business profile, injecting approved facts, or raising limits)
         if u.role == User.Role.OWNER:
+            BusinessProfile.objects.update_or_create(
+                workspace=u.workspace,
+                defaults={
+                    "name": biz_name,
+                    "industry": data.get("industry", "B2B Software"),
+                    "website": data.get("website", ""),
+                    "description": desc,
+                    "value_proposition": data.get("value_proposition", ""),
+                },
+            )
+
+            KnowledgeFact.objects.get_or_create(
+                workspace=u.workspace,
+                fact_code="ONB-001",
+                defaults={
+                    "category": KnowledgeFact.Category.CAPABILITY,
+                    "statement": approved_fact,
+                    "is_approved": True,
+                },
+            )
+
             ws_settings, _ = WorkspaceSettings.objects.get_or_create(workspace=u.workspace)
             if data.get("daily_send_limit"):
                 ws_settings.daily_send_limit = max(1, min(1000, int(data["daily_send_limit"])))
