@@ -25,6 +25,7 @@ GEMINI_INTERACTIONS_URL = "https://generativelanguage.googleapis.com/v1beta/inte
 # Published indicative per-1M token pricing (USD) — clearly marked as estimated.
 MODEL_PRICING_PER_1M = {
     "gemini:gemini-4-hydrogen": (0.10, 0.40),
+    "gemini:gemini-3.8-flash": (0.10, 0.40),
     "gemini:gemini-2.0-flash": (0.10, 0.40),
     "openai:gpt-4o-mini": (0.15, 0.60),
     "openai:gpt-4o": (2.50, 10.00),

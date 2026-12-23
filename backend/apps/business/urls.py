@@ -1,11 +1,17 @@
 from rest_framework import serializers, views, viewsets
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import BasePermission, IsAuthenticated, SAFE_METHODS
 from rest_framework.response import Response
 from rest_framework.routers import DefaultRouter
 from django.urls import include, path
 
+from apps.accounts.models import User
 from apps.audit.services import log_audit
 from apps.business.models import BusinessProfile, KnowledgeFact, KnowledgeSource
+
+
+class OwnerWriteOnly(BasePermission):
+    def has_permission(self, request, view):
+        return request.method in SAFE_METHODS or request.user.role == User.Role.OWNER
 
 
 class BusinessProfileSerializer(serializers.ModelSerializer):
@@ -30,7 +36,7 @@ class KnowledgeFactSerializer(serializers.ModelSerializer):
 
 
 class BusinessProfileView(views.APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, OwnerWriteOnly]
 
     def get(self, request):
         profile = BusinessProfile.objects.filter(workspace=request.user.workspace).first()
@@ -55,7 +61,7 @@ class BusinessProfileView(views.APIView):
 
 class KnowledgeSourceViewSet(viewsets.ModelViewSet):
     serializer_class = KnowledgeSourceSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, OwnerWriteOnly]
 
     def get_queryset(self):
         return KnowledgeSource.objects.filter(workspace=self.request.user.workspace)
@@ -66,7 +72,7 @@ class KnowledgeSourceViewSet(viewsets.ModelViewSet):
 
 class KnowledgeFactViewSet(viewsets.ModelViewSet):
     serializer_class = KnowledgeFactSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, OwnerWriteOnly]
 
     def get_queryset(self):
         return KnowledgeFact.objects.filter(workspace=self.request.user.workspace)
