@@ -12,6 +12,7 @@ urlpatterns = [
     path("workspace/create/", views.create_workspace_view, name="web-workspace-create"),
     path("clock/advance/", views.advance_clock_view, name="web-advance-clock"),
     path("dashboard/", views.dashboard_view, name="web-dashboard"),
+    path("guided-workflow/", views.guided_workflow_view, name="web-guided"),
     path("onboarding/", views.onboarding_view, name="web-onboarding"),
     path("business/", views.business_view, name="web-business"),
     path("knowledge/", views.knowledge_view, name="web-knowledge"),

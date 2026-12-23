@@ -85,22 +85,35 @@ def validate_json_keys(data: dict | None, required_keys: Iterable[str] | None) -
 
 
 def _extract_interaction_text(payload: dict) -> str:
+    """Extract text output from all Gemini Interactions API response shapes (including `steps`)."""
     if not isinstance(payload, dict):
         return ""
-    if isinstance(payload.get("output_text"), str):
+    if isinstance(payload.get("output_text"), str) and payload["output_text"].strip():
         return payload["output_text"]
-    outputs = payload.get("outputs") or []
+
     parts = []
-    for item in outputs:
-        if isinstance(item, dict):
-            if isinstance(item.get("text"), str):
-                parts.append(item["text"])
-            elif isinstance(item.get("content"), str):
-                parts.append(item["content"])
-        elif isinstance(item, str):
-            parts.append(item)
+    # Official Interactions API: steps[].content[].text or outputs[].text
+    for key in ("outputs", "steps", "candidates"):
+        for item in (payload.get(key) or []):
+            if isinstance(item, str):
+                parts.append(item)
+            elif isinstance(item, dict):
+                if isinstance(item.get("text"), str):
+                    parts.append(item["text"])
+                content = item.get("content")
+                if isinstance(content, str):
+                    parts.append(content)
+                elif isinstance(content, list):
+                    for block in content:
+                        if isinstance(block, dict) and isinstance(block.get("text"), str):
+                            parts.append(block["text"])
+                elif isinstance(content, dict) and isinstance(content.get("parts"), list):
+                    for p in content["parts"]:
+                        if isinstance(p, dict) and isinstance(p.get("text"), str):
+                            parts.append(p["text"])
     if parts:
         return "\n".join(parts)
+
     output = payload.get("output")
     if isinstance(output, str):
         return output

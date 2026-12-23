@@ -76,13 +76,19 @@ All Round 1 tests (**20/20**) and Round 2 tests (**18/18**) run offline with moc
 | Unauthorized email | `RecipientSafetyGuard` (Rule 9) | **Blocked (`blocked_rule_9`)** | `real.prospect@bigcorp.com` rejected before opening SMTP connection. |
 | Approved test phone | `TwilioWhatsAppSandboxProvider` | **API Accepted (`queued`)** | Accepted by Twilio API using `TWILIO_CONTENT_SID` (SID: `MM5bf4f430735b0d7b0fa910fa3a157e91`). *Status `queued` confirms API acceptance, not handset delivery.* |
 | Unauthorized phone | `RecipientSafetyGuard` (Rule 9) | **Blocked (`blocked_rule_9`)** | `+919999999999` rejected before HTTP request. |
-| Automated test suite | Django TestCase | **38 / 38 Passed** | 20 Round 1 safety tests + 18 Round 2 integration & safety tests (`0 failed, 0 errors`). |
+| Automated test suite | Django TestCase | **54 / 54 Passed** | 20 Round 1 safety + 18 Round 2 integrations/Rule 9 + 7 auth/UI + 9 review regression tests (`0 failed, 0 errors`). |
+| Live web research | Tavily (`WEB_SEARCH_PROVIDER=tavily`) | **5 sources returned** | Real public URLs fetched for `Stripe` with prompt-injection sanitization active. |
 
 ---
 
-## 5. What Was Intentionally Left Out
+## 5. Known Limitations (Honest Disclosure)
 
-- **Production sending mode:** Explicitly disallowed in code to guarantee zero real-prospect outreach.
-- **LinkedIn automation:** Forbidden by brief; kept manual-only.
-- **Real speech calling:** Text-based phone simulation retained while email + WhatsApp serve as the two real sandbox providers.
-- **Live webhook signature verification UI:** Inbound reply classification works via API & simulation centre; public tunneling (e.g., ngrok) for external Twilio webhooks is left as an optional setup step.
+- **Phone, CRM & Meeting Booking:** Remain simulated stand-ins while Email (Mailtrap SMTP) and WhatsApp (Twilio Sandbox) use real provider sandboxes.
+- **Twilio `queued` Status:** Confirms API acceptance by Twilio, not final handset delivery receipt.
+- **No Inbound Webhooks:** Replies currently enter through the UI / simulator rather than public email/WhatsApp webhook endpoints.
+- **Simulated Clock:** Daily/monthly send limits evaluate against the workspace's `SimulationClock`, which can be advanced via the UI button for testing multi-day sequences.
+- **LinkedIn:** Intentionally manual-only (automation is blocked in code).
+- **Email Verification Delivery:** Uses signed 24-hour `TimestampSigner` tokens; in `DEBUG=True` / sandbox mode the link is shown directly on screen for easy local testing.
+- **WhatsApp ContentSid Mode:** Uses Twilio's template `ContentSid` (`ContentVariables`), which truncates the body snippet to fit the approved template placeholder.
+- **Estimated vs. Measured Costs:** Latency metrics (`475.54 ms` scoring, `2.6 ms` sanitizer) and unit-test cost (`$0.00`) are measured; full-run LLM/provider dollar costs are indicative estimates based on published tier rates.
+- **Production Mode Disabled:** Intentionally disallowed in code to guarantee zero real-prospect outreach.

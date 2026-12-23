@@ -11,6 +11,7 @@
     <div class="sp-nav-label" onclick="spToggleGroup(this)"><span class="sp-hide-collapsed">Overview</span><i class="fa-solid fa-chevron-down sp-hide-collapsed"></i></div>
     <div class="sp-nav-items">
       <a href="{% url 'web-dashboard' %}" class="sp-nav-link {% if active_nav == 'dashboard' %}active{% endif %}"><i class="fa-solid fa-chart-line"></i><span class="sp-hide-collapsed">Executive Dashboard</span></a>
+      <a href="{% url 'web-guided' %}" class="sp-nav-link {% if active_nav == 'guided' %}active{% endif %}"><i class="fa-solid fa-route"></i><span class="sp-hide-collapsed">Guided Journey</span></a>
       <a href="{% url 'web-onboarding' %}" class="sp-nav-link {% if active_nav == 'onboarding' %}active{% endif %}"><i class="fa-solid fa-wand-magic-sparkles"></i><span class="sp-hide-collapsed">Setup Wizard</span></a>
       <a href="{% url 'web-agents' %}" class="sp-nav-link {% if active_nav == 'agents' %}active{% endif %}"><i class="fa-solid fa-robot"></i><span class="sp-hide-collapsed">AI Agent Centre</span></a>
     </div>

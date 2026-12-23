@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Guided Account Journey{% endblock %}
+{% block content %}
+<div class="sp-page-header">
+  <div><h1 class="sp-page-title">Guided Account Journey</h1><p class="sp-page-sub">Walk one account end-to-end from Found to Meeting Booked with Rule 9 protection.</p></div>
+</div>
+<div class="sp-grid-3">
+  {% for badge, title, desc, url_name in steps %}
+  <div class="sp-card">
+    <span class="sp-badge sp-badge-info" style="margin-bottom:8px;">{{ badge }}</span>
+    <div style="font-weight:700; font-size:15px; margin-bottom:4px;">{{ title }}</div>
+    <p style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">{{ desc }}</p>
+    <a href="{% url url_name %}" class="sp-btn sp-btn-primary sp-btn-sm">Open Step →</a>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

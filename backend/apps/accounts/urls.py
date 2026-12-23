@@ -64,14 +64,19 @@ class RegisterView(views.APIView):
         full_name = (request.data.get("full_name") or "").strip()
         if not email or not password or not full_name:
             return Response({"detail": "email, password, and full_name are required."}, status=400)
-        if User.objects.filter(email=email).exists():
+        if User.objects.filter(email__iexact=email).exists():
             return Response({"detail": "Email already registered."}, status=400)
-        ws = Workspace.objects.first()
-        if not ws:
-            ws = Workspace.objects.create(name="SalesPilot Workspace", slug="salespilot-default", is_demo=True)
-            WorkspaceSettings.objects.create(workspace=ws)
-            get_or_create_clock(ws)
-        user = User.objects.create_user(email=email, password=password, full_name=full_name, workspace=ws, role=User.Role.REP)
+        # SECURITY FIX #1: NEVER attach newly registered users to an existing workspace!
+        user = User.objects.create_user(
+            email=email,
+            password=password,
+            full_name=full_name,
+            workspace=None,
+            role=User.Role.OWNER,
+            email_verified=False,
+            onboarding_completed=False,
+            onboarding_step=1,
+        )
         refresh = RefreshToken.for_user(user)
         return Response({
             "access": str(refresh.access_token),
@@ -95,6 +100,11 @@ class TeamListView(views.APIView):
         return Response(UserSerializer(users, many=True).data)
 
     def post(self, request):
+        # SECURITY FIX #2: Only workspace OWNER may invite/create team members
+        if request.user.role != User.Role.OWNER:
+            return Response({"detail": "Only a workspace Owner may add team members."}, status=403)
+        if not request.user.workspace_id:
+            return Response({"detail": "Create a workspace first."}, status=400)
         email = (request.data.get("email") or "").strip().lower()
         full_name = (request.data.get("full_name") or "").strip()
         role = request.data.get("role", User.Role.REP)
@@ -122,6 +132,9 @@ class SettingsView(views.APIView):
         return Response(WorkspaceSettingsSerializer(obj).data)
 
     def patch(self, request):
+        # SECURITY FIX #2: Only workspace OWNER may change safety rules & limits
+        if request.user.role != User.Role.OWNER:
+            return Response({"detail": "Only a workspace Owner may modify safety settings."}, status=403)
         obj, _ = WorkspaceSettings.objects.get_or_create(workspace=request.user.workspace)
         ser = WorkspaceSettingsSerializer(obj, data=request.data, partial=True)
         ser.is_valid(raise_exception=True)
@@ -184,36 +197,42 @@ class OnboardingCompleteView(views.APIView):
         # Validate test recipients if provided
         test_email = (data.get("test_email") or "").strip()
         test_phone = (data.get("test_phone") or "").strip()
+        # FIX #6: Never allow empty onboarding to complete and unlock outbound sending!
+        biz_name = (data.get("business_name") or "").strip()
+        desc = (data.get("description") or "").strip()
+        approved_fact = (data.get("approved_fact") or "").strip()
+        if not biz_name or not desc or not approved_fact:
+            return Response(
+                {"detail": "Onboarding requires business_name, description, and at least one approved_fact before outbound sending is unlocked."},
+                status=400,
+            )
+
         if test_email and not is_valid_email(test_email):
             return Response({"detail": f"Invalid test email address: '{test_email}'."}, status=400)
         if test_phone and not is_valid_phone(test_phone):
             return Response({"detail": f"Invalid test phone number (use E.164 like +14155550100): '{test_phone}'."}, status=400)
 
         # Persist business profile & approved fact updates into the workspace
-        biz_name = (data.get("business_name") or "").strip()
-        if biz_name:
-            BusinessProfile.objects.update_or_create(
-                workspace=u.workspace,
-                defaults={
-                    "name": biz_name,
-                    "industry": data.get("industry", "B2B Software"),
-                    "website": data.get("website", ""),
-                    "description": data.get("description", ""),
-                    "value_proposition": data.get("value_proposition", ""),
-                },
-            )
+        BusinessProfile.objects.update_or_create(
+            workspace=u.workspace,
+            defaults={
+                "name": biz_name,
+                "industry": data.get("industry", "B2B Software"),
+                "website": data.get("website", ""),
+                "description": desc,
+                "value_proposition": data.get("value_proposition", ""),
+            },
+        )
 
-        approved_fact = (data.get("approved_fact") or "").strip()
-        if approved_fact:
-            KnowledgeFact.objects.get_or_create(
-                workspace=u.workspace,
-                fact_code="ONB-001",
-                defaults={
-                    "category": KnowledgeFact.Category.CAPABILITY,
-                    "statement": approved_fact,
-                    "is_approved": True,
-                },
-            )
+        KnowledgeFact.objects.get_or_create(
+            workspace=u.workspace,
+            fact_code="ONB-001",
+            defaults={
+                "category": KnowledgeFact.Category.CAPABILITY,
+                "statement": approved_fact,
+                "is_approved": True,
+            },
+        )
 
         ws_settings, _ = WorkspaceSettings.objects.get_or_create(workspace=u.workspace)
         if data.get("daily_send_limit"):

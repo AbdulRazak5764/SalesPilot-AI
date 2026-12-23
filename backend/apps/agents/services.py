@@ -81,44 +81,58 @@ class MarketResearchAgent:
                 prompt,
                 system_prompt="You are a B2B market research analyst. Never invent product facts, prices, or customer names.",
             )
-            if not llm_data:
-                llm_data = {
-                    "icp_name": f"{biz.name if biz else 'HireFlow AI'} Core Mid-Market ICP",
-                    "target_industries": ["SaaS", "Technology", "Staffing & Recruiting", "FinTech", "Healthcare Tech"],
-                    "company_size_min": 40,
-                    "company_size_max": 450,
-                    "buyer_personas": ["Head of Talent Acquisition", "VP of People", "Recruiting Operations Manager", "HR Director"],
-                    "pain_points": [
-                        "Disorganized candidate screening workflows across spreadsheets and email threads",
-                        "Slow, inconsistent resume review handoffs between recruiters and hiring managers",
-                        "Lack of a single centralized recruitment workflow interface",
-                    ],
-                    "buying_signals": [
-                        "Active hiring surge (5+ open roles)",
-                        "Hiring a Recruiting Operations or Talent lead",
-                        "Expanding engineering or sales teams rapidly",
-                    ],
-                    "exclusions": ["Existing customers", "Direct recruiting software competitors", "Solo companies (<15 employees)"],
-                    "rationale": (
-                        f"Grounded strictly in {len(facts)} approved knowledge facts for "
-                        f"{biz.name if biz else 'HireFlow AI'}. Mid-market teams with active hiring benefit "
-                        "most from structured screening and centralized recruitment workflows."
-                    ),
-                }
+            default_icp = {
+                "icp_name": f"{biz.name if biz else 'HireFlow AI'} Core Mid-Market ICP",
+                "target_industries": ["SaaS", "Technology", "Staffing & Recruiting", "FinTech", "Healthcare Tech"],
+                "company_size_min": 40,
+                "company_size_max": 450,
+                "buyer_personas": ["Head of Talent Acquisition", "VP of People", "Recruiting Operations Manager", "HR Director"],
+                "pain_points": [
+                    "Disorganized candidate screening workflows across spreadsheets and email threads",
+                    "Slow, inconsistent resume review handoffs between recruiters and hiring managers",
+                    "Lack of a single centralized recruitment workflow interface",
+                ],
+                "buying_signals": [
+                    "Active hiring surge (5+ open roles)",
+                    "Hiring a Recruiting Operations or Talent lead",
+                    "Expanding engineering or sales teams rapidly",
+                ],
+                "exclusions": ["Existing customers", "Direct recruiting software competitors", "Solo companies (<15 employees)"],
+                "rationale": (
+                    f"Grounded strictly in {len(facts)} approved knowledge facts for "
+                    f"{biz.name if biz else 'HireFlow AI'}."
+                ),
+            }
+            if not isinstance(llm_data, dict):
+                llm_data = default_icp
+            # FIX #9: Guard against missing keys in malformed LLM JSON (no KeyError crash!)
+            icp_name = str(llm_data.get("icp_name") or default_icp["icp_name"])[:160]
+            target_industries = llm_data.get("target_industries") if isinstance(llm_data.get("target_industries"), list) else default_icp["target_industries"]
+            buyer_personas = llm_data.get("buyer_personas") if isinstance(llm_data.get("buyer_personas"), list) else default_icp["buyer_personas"]
+            pain_points = llm_data.get("pain_points") if isinstance(llm_data.get("pain_points"), list) else default_icp["pain_points"]
+            buying_signals = llm_data.get("buying_signals") if isinstance(llm_data.get("buying_signals"), list) else default_icp["buying_signals"]
+            try:
+                size_min = max(1, int(llm_data.get("company_size_min", 40)))
+            except (TypeError, ValueError):
+                size_min = 40
+            try:
+                size_max = max(size_min, int(llm_data.get("company_size_max", 450)))
+            except (TypeError, ValueError):
+                size_max = 450
 
             icp, created = ICP.objects.get_or_create(
                 workspace=self.workspace,
-                name=llm_data["icp_name"],
+                name=icp_name,
                 defaults={
                     "status": ICP.Status.PENDING,
-                    "target_industries": llm_data["target_industries"],
-                    "company_size_min": int(llm_data.get("company_size_min", 40)),
-                    "company_size_max": int(llm_data.get("company_size_max", 450)),
-                    "buyer_personas": llm_data["buyer_personas"],
-                    "pain_points": llm_data["pain_points"],
-                    "buying_signals": llm_data["buying_signals"],
-                    "exclusions": llm_data.get("exclusions", []),
-                    "rationale": llm_data.get("rationale", ""),
+                    "target_industries": target_industries,
+                    "company_size_min": size_min,
+                    "company_size_max": size_max,
+                    "buyer_personas": buyer_personas,
+                    "pain_points": pain_points,
+                    "buying_signals": buying_signals,
+                    "exclusions": llm_data.get("exclusions", []) if isinstance(llm_data.get("exclusions"), list) else [],
+                    "rationale": str(llm_data.get("rationale") or default_icp["rationale"]),
                 },
             )
             if created:
@@ -225,19 +239,25 @@ class OutreachPersonalizationAgent:
             biz_name = biz.name if biz else "HireFlow AI"
             contact = lead.contact
             company = lead.company
+            research = company.research_records.first()
+            research_context = (
+                f"Verified web research ({research.provider}): {research.summary[:300]}"
+                if research and research.summary and not research.summary.startswith("unknown")
+                else ""
+            )
             signal = company.buying_signals.first()
-            signal_line = signal.summary if signal else "your team's current hiring activity"
-            pain_point = lead.pain_point or "organizing candidate screening workflows"
+            signal_line = signal.summary if signal else (research_context or f"your work at {company.name}")
+            pain_point = lead.pain_point or "streamlining core workflows"
             idea = (
-                "Structured screening workflow"
-                if "screen" in pain_point.lower()
-                else "Centralized resume review"
+                "Grounded research outreach"
+                if research_context
+                else ("Structured workflow" if "screen" in pain_point.lower() else "Operational efficiency")
             )
 
             prompt = (
                 f"Write a short, polite, plain-text B2B {channel} outreach draft from {biz_name}.\n"
                 f"Recipient: {contact.first_name}, {contact.job_title} at {company.name}.\n"
-                f"Buying signal: {signal_line}\n"
+                f"Context/Research: {signal_line}\n"
                 f"Pain point: {pain_point}\n"
                 f"STRICT RULE: Only use these approved product facts (NO invented pricing, NO stats, NO percentages, NO customer names, NO integrations):\n"
                 f"{facts_text}\n"
@@ -359,12 +379,20 @@ class ReplyIntelligenceAgent:
                 return llm_data, model_used, tokens, {"contact": contact_name, "preview": body[:80]}
 
             lower = (body or "").lower()
-            if any(w in lower for w in ("unsubscribe", "remove me", "stop emailing", "opt out")):
+            # FIX #3: Check negative / unsubscribe / OOO BEFORE positive ("not interested" contains "interested"!)
+            if any(w in lower for w in ("unsubscribe", "remove me", "stop emailing", "opt out", "do not contact")):
                 res = {
                     "classification": Reply.Classification.UNSUBSCRIBE,
                     "confidence": 0.98,
                     "recommended_action": "Immediately add to Do Not Contact list and stop all sequences.",
                     "drafted_response": "Understood — you have been removed from our outreach list.",
+                }
+            elif any(w in lower for w in ("not interested", "no thanks", "no thank you", "not a fit", "stop contacting", "don't contact", "do not email", "please pass", "pass for now", "never interested")):
+                res = {
+                    "classification": Reply.Classification.NEGATIVE,
+                    "confidence": 0.94,
+                    "recommended_action": "Keep sequence paused and mark account as Not Interested.",
+                    "drafted_response": "Thanks for letting me know — appreciate your time!",
                 }
             elif any(w in lower for w in ("out of office", "ooo", "vacation", "back on")):
                 res = {
@@ -373,6 +401,13 @@ class ReplyIntelligenceAgent:
                     "recommended_action": "Pause sequence until return date.",
                     "drafted_response": "",
                 }
+            elif any(w in lower for w in ("already use", "no budget", "too busy", "next quarter", "maybe later")):
+                res = {
+                    "classification": Reply.Classification.OBJECTION,
+                    "confidence": 0.86,
+                    "recommended_action": "Human review: acknowledge objection without pushy follow-up.",
+                    "drafted_response": "Totally understand timing matters. Thanks for the transparency!",
+                }
             elif any(w in lower for w in ("schedule", "book a call", "tuesday", "thursday", "calendar", "slot", "meet")):
                 res = {
                     "classification": Reply.Classification.MEETING_REQUEST,
@@ -380,33 +415,19 @@ class ReplyIntelligenceAgent:
                     "recommended_action": "Pause account automation, hand off to human, and book simulated meeting.",
                     "drafted_response": f"Great to hear from you, {contact_name}! I'll share a couple of open slots for a brief intro call.",
                 }
-            elif any(w in lower for w in ("interested", "sounds good", "let's talk", "love to see", "yes", "demo", "happy to chat")):
+            elif any(w in lower for w in ("interested", "sounds good", "let's talk", "love to see", "demo", "happy to chat")):
                 res = {
                     "classification": Reply.Classification.POSITIVE,
                     "confidence": 0.92,
                     "recommended_action": "Stop all outreach for this account and assign to human owner.",
-                    "drafted_response": f"Thanks for getting back to me, {contact_name}! Happy to walk through how HireFlow AI organizes screening workflows.",
-                }
-            elif any(w in lower for w in ("not interested", "no thanks", "pass", "not a fit", "stop")):
-                res = {
-                    "classification": Reply.Classification.NEGATIVE,
-                    "confidence": 0.91,
-                    "recommended_action": "Keep sequence paused and mark account as Not Interested.",
-                    "drafted_response": "Thanks for letting me know — appreciate your time!",
+                    "drafted_response": f"Thanks for getting back to me, {contact_name}! Happy to walk through how we can help.",
                 }
             elif any(w in lower for w in ("price", "pricing", "cost", "how does", "more info", "details", "send info")):
                 res = {
                     "classification": Reply.Classification.INFO_REQUEST,
                     "confidence": 0.88,
                     "recommended_action": "Human review: answer strictly using approved product knowledge.",
-                    "drafted_response": "HireFlow AI helps recruitment teams organize candidate screening and structured resume reviews in one centralized interface.",
-                }
-            elif any(w in lower for w in ("already use", "budget", "too busy", "next quarter", "later")):
-                res = {
-                    "classification": Reply.Classification.OBJECTION,
-                    "confidence": 0.86,
-                    "recommended_action": "Human review: acknowledge objection without pushy follow-up.",
-                    "drafted_response": "Totally understand timing matters. Thanks for the transparency!",
+                    "drafted_response": "Happy to share details from our approved product overview.",
                 }
             else:
                 res = {

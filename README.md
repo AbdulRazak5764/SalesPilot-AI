@@ -9,7 +9,7 @@
 ![Django](https://img.shields.io/badge/Backend-Django%20%2B%20DRF%20%2B%20Templates-0B1220?style=for-the-badge&logo=django&logoColor=white)
 ![MySQL](https://img.shields.io/badge/Database-MySQL%208.0-00758F?style=for-the-badge&logo=mysql&logoColor=white)
 ![Celery](https://img.shields.io/badge/Async-Celery%20%2B%20Redis%207-DC382D?style=for-the-badge&logo=redis&logoColor=white)
-![Tests](https://img.shields.io/badge/Tests-45%2F45%20Passing-16A34A?style=for-the-badge)
+![Tests](https://img.shields.io/badge/Tests-54%2F54%20Passing-16A34A?style=for-the-badge)
 
 </div>
 

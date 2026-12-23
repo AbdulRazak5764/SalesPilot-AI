@@ -290,6 +290,10 @@ def onboarding_view(request):
                 data[key] = request.POST.get(key, "").strip()
 
         if action == "finish":
+            # FIX #6: Block empty onboarding from completing and unlocking outbound sends
+            if not (data.get("business_name") or "").strip() or not (data.get("description") or "").strip() or not (data.get("approved_fact") or "").strip():
+                messages.error(request, "Business Name, Description, and at least one Approved Fact are required before completing setup.")
+                return redirect("/onboarding/?step=1")
             if data.get("test_email") and not is_valid_email(data["test_email"]):
                 messages.error(request, f"Invalid test email: {data['test_email']}")
                 return redirect("/onboarding/?step=6")
@@ -737,6 +741,20 @@ def learning_view(request):
         return redirect("web-learning")
     recs = LearningRecommendation.objects.filter(workspace=ws)
     return render(request, "pages/learning.html", _ctx(request, "learning", {"recs": recs}))
+
+
+@login_required
+def guided_workflow_view(request):
+    return render(request, "pages/guided_workflow.html", _ctx(request, "guided", {
+        "steps": [
+            ("FOUND", "1. Find Company", "Search or import a real company into your workspace.", "web-discovery"),
+            ("RESEARCHED", "2. Real Web Research", "Run Tavily/SerpAPI search with prompt-injection defense.", "web-research"),
+            ("QUALIFIED", "3. Explainable Qualification", "Review deterministic 0–100 score & rationale.", "web-leads"),
+            ("APPROVAL", "4. Human Approval", "Approve exact message version before dispatch.", "web-approvals"),
+            ("CONTACTED", "5. Safe Sandbox Send", "Send only to Rule 9 allowlisted test email/WhatsApp.", "web-email"),
+            ("MEETING BOOKED", "6. Book Test Meeting", "Complete the account journey safely.", "web-meetings"),
+        ],
+    }))
 
 
 @login_required

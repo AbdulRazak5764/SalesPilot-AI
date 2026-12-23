@@ -450,15 +450,24 @@ class CommunicationGuard:
                 },
             )
 
+            sent_action = (
+                "MESSAGE_SENT_SIMULATED"
+                if result.provider_name.startswith("Simulated")
+                else "MESSAGE_SENT"
+            )
             log_audit(
                 message.workspace,
-                action="MESSAGE_SENT_SIMULATED",
+                action=sent_action if result.success else "MESSAGE_SEND_FAILED",
                 entity_type="Message",
                 entity_id=str(message.id),
-                summary=f"Simulated {message.channel} sent to {message.contact.full_name} (idea: '{message.message_idea}').",
-                severity=AuditLog.Severity.SUCCESS,
+                summary=(
+                    f"{message.channel} sent via {result.provider_name} to {message.contact.full_name} (idea: '{message.message_idea}')."
+                    if result.success
+                    else f"{message.channel} send FAILED for {message.contact.full_name}: {result.detail}"
+                ),
+                severity=AuditLog.Severity.SUCCESS if result.success else AuditLog.Severity.BLOCKED,
                 actor=actor,
-                metadata={"event_id": str(event.id), "provider": result.provider_name},
+                metadata={"event_id": str(event.id), "provider": result.provider_name, "success": bool(result.success)},
             )
             return GuardResult(
                 allowed=bool(result.success),
