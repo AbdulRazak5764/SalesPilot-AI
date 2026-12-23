@@ -181,3 +181,33 @@ class Round2ReviewRegressionTests(TestCase):
         self.assertEqual(r_src.status_code, 403)
         # Safe read (GET) still allowed
         self.assertEqual(self.client_api.get("/api/business/").status_code, 200)
+
+    @patch("apps.agents.services.call_llm_json")
+    def test_fix_17_llm_capital_unsubscribe_still_suppresses(self, mock_llm):
+        from apps.conversations.services import process_inbound_reply
+        from apps.leads.models import SuppressionRecord
+        mock_llm.return_value = ({"classification": "Unsubscribe", "confidence": 0.9}, "gemini:test", 10)
+        comp = Company.objects.create(workspace=self.victim_ws, name="U1", domain="u1.example")
+        c = Contact.objects.create(workspace=self.victim_ws, company=comp, first_name="A", last_name="B", email="u1@u1.example", job_title="VP")
+        process_inbound_reply(self.victim_ws, c, "Please unsubscribe me.")
+        self.assertTrue(SuppressionRecord.objects.filter(workspace=self.victim_ws, email="u1@u1.example", reason="unsubscribed").exists())
+
+    @patch("apps.agents.services.call_llm_json")
+    def test_fix_18_llm_opt_out_label_still_suppresses(self, mock_llm):
+        from apps.conversations.services import process_inbound_reply
+        from apps.leads.models import SuppressionRecord
+        mock_llm.return_value = ({"classification": "opt_out"}, "gemini:test", 10)
+        comp = Company.objects.create(workspace=self.victim_ws, name="U2", domain="u2.example")
+        c = Contact.objects.create(workspace=self.victim_ws, company=comp, first_name="A", last_name="B", email="u2@u2.example", job_title="VP")
+        process_inbound_reply(self.victim_ws, c, "Stop. Never message me again.")
+        self.assertTrue(SuppressionRecord.objects.filter(workspace=self.victim_ws, email="u2@u2.example", reason="unsubscribed").exists())
+
+    @patch("apps.agents.services.call_llm_json")
+    def test_fix_19_llm_missing_confidence_does_not_crash(self, mock_llm):
+        from apps.conversations.services import process_inbound_reply
+        mock_llm.return_value = ({"classification": "info_request"}, "gemini:test", 10)
+        comp = Company.objects.create(workspace=self.victim_ws, name="U3", domain="u3.example")
+        c = Contact.objects.create(workspace=self.victim_ws, company=comp, first_name="A", last_name="B", email="u3@u3.example", job_title="VP")
+        reply = process_inbound_reply(self.victim_ws, c, "Can you send more details?")
+        self.assertEqual(reply.classification, "info_request")
+        self.assertEqual(reply.confidence, 0.5)

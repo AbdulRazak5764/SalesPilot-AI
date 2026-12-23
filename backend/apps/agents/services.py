@@ -375,13 +375,25 @@ class ReplyIntelligenceAgent:
                 prompt,
                 system_prompt="You are a sales reply classifier. Do not invent product facts, pricing, or customer names.",
             )
-            if llm_data and llm_data.get("classification"):
-                return llm_data, model_used, tokens, {"contact": contact_name, "preview": body[:80]}
-
-            import re as _re
             lower = (body or "").lower()
-            # FIX #3: Check negative / unsubscribe / OOO BEFORE positive ("not really interested" contains "interested"!)
-            if any(w in lower for w in ("unsubscribe", "remove me", "stop emailing", "opt out", "do not contact")):
+            opt_out = any(w in lower for w in (
+                "unsubscribe", "remove me", "stop emailing", "opt out",
+                "do not contact", "never message me",
+            ))
+            label = str((llm_data or {}).get("classification") or "").strip().lower()
+
+            if not opt_out and label in Reply.Classification.values:
+                conf = llm_data.get("confidence")
+                return {
+                    "classification": label,
+                    "confidence": conf if isinstance(conf, (int, float)) else 0.5,
+                    "recommended_action": str(llm_data.get("recommended_action") or "Human review."),
+                    "drafted_response": str(llm_data.get("drafted_response") or ""),
+                }, model_used, tokens, {"contact": contact_name, "preview": body[:80]}
+
+            # Deterministic safety fallback (always catches explicit opt-out phrases)
+            import re as _re
+            if opt_out:
                 res = {
                     "classification": Reply.Classification.UNSUBSCRIBE,
                     "confidence": 0.98,

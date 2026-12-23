@@ -77,7 +77,7 @@ All Round 1 tests (**20/20**) and Round 2 tests (**18/18**) run offline with moc
 | Unauthorized email | `RecipientSafetyGuard` (Rule 9) | **Blocked (`blocked_rule_9`)** | `real.prospect@bigcorp.com` rejected before opening SMTP connection. |
 | Approved test phone | `TwilioWhatsAppSandboxProvider` | **API Accepted (`queued`)** | Accepted by Twilio API using `TWILIO_CONTENT_SID` (SID: `MM5bf4f430735b0d7b0fa910fa3a157e91`). *Status `queued` confirms API acceptance, not handset delivery.* |
 | Unauthorized phone | `RecipientSafetyGuard` (Rule 9) | **Blocked (`blocked_rule_9`)** | `+919999999999` rejected before HTTP request. |
-| Automated test suite | Django TestCase | **59 / 59 Passed** | 20 Round 1 safety + 18 Round 2 integrations/Rule 9 + 7 auth/UI + 14 review regression tests (`0 failed, 0 errors`). |
+| Automated test suite | Django TestCase | **62 / 62 Passed** | 20 Round 1 safety + 18 Round 2 integrations/Rule 9 + 7 auth/UI + 17 review regression tests (`0 failed, 0 errors`). |
 | Live LLM verification | `gemini:gemini-3.5-flash-lite` | **`is_live_llm=True`** | Structured JSON `{'ok': True}` parsed from `steps[]`, **measured** `19` input / `9` output (`28` total tokens), **`$0.000028`** (`$0.30/$2.50` per 1M), `7,705 ms`. |
 | Live web research | Tavily (`WEB_SEARCH_PROVIDER=tavily`) | **5 sources returned** | Real public URLs fetched for `Stripe` with prompt-injection sanitization active. |
 
