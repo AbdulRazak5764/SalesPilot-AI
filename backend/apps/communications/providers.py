@@ -358,6 +358,14 @@ class TwilioWhatsAppSandboxProvider(WhatsAppProvider):
         url = f"https://api.twilio.com/2010-04-01/Accounts/{sid}/Messages.json"
         to_wa = f"whatsapp:{normalize_phone(check.normalized_recipient)}"
         from_wa = sender if sender.startswith("whatsapp:") else f"whatsapp:{normalize_phone(sender)}"
+        content_sid = (getattr(settings, "TWILIO_CONTENT_SID", "") or "").strip()
+        form_data = {"From": from_wa, "To": to_wa}
+        if content_sid:
+            import json
+            form_data["ContentSid"] = content_sid
+            form_data["ContentVariables"] = json.dumps({"1": "SalesPilot AI", "2": body[:100]})
+        else:
+            form_data["Body"] = f"[SANDBOX] {body}"
 
         last_err = ""
         for attempt in range(1, max_retries + 2):
@@ -365,7 +373,7 @@ class TwilioWhatsAppSandboxProvider(WhatsAppProvider):
                 resp = requests.post(
                     url,
                     auth=(sid, token),
-                    data={"From": from_wa, "To": to_wa, "Body": f"[SANDBOX] {body}"},
+                    data=form_data,
                     timeout=timeout,
                 )
                 if resp.status_code == 429 or resp.status_code >= 500:
