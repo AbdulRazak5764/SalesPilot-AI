@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Executive Dashboard{% endblock %}
+{% block content %}
+<div class="sp-page-header">
+  <div>
+    <h1 class="sp-page-title">Executive Dashboard</h1>
+    <p class="sp-page-sub">Real-time database-driven metrics across your AI sales automation loop.</p>
+  </div>
+  <div class="sp-row-actions">
+    <a href="{% url 'web-approvals' %}" class="sp-btn sp-btn-primary sp-btn-sm"><i class="fa-solid fa-circle-check"></i> Approvals ({{ kpis.messages_pending }})</a>
+    <a href="{% url 'web-research' %}" class="sp-btn sp-btn-secondary sp-btn-sm"><i class="fa-solid fa-globe"></i> Web Research</a>
+  </div>
+</div>
+
+<div class="sp-grid-4" style="margin-bottom:16px;">
+  <div class="sp-kpi">
+    <div class="sp-kpi-label"><span>Total Leads</span><i class="fa-solid fa-users" style="color:var(--primary);"></i></div>
+    <div class="sp-kpi-value">{{ kpis.total_leads }}</div>
+    <div class="sp-kpi-hint">{{ kpis.qualified_leads }} qualified · {{ kpis.suppressed_leads }} DNC</div>
+  </div>
+  <div class="sp-kpi">
+    <div class="sp-kpi-label"><span>Messages Sent</span><i class="fa-solid fa-envelope" style="color:var(--secondary);"></i></div>
+    <div class="sp-kpi-value">{{ kpis.sent_count }}</div>
+    <div class="sp-kpi-hint">Open rate {{ kpis.open_rate }}%</div>
+  </div>
+  <div class="sp-kpi">
+    <div class="sp-kpi-label"><span>Replies / Positive</span><i class="fa-solid fa-comments" style="color:var(--success);"></i></div>
+    <div class="sp-kpi-value">{{ kpis.reply_count }} / {{ kpis.positive_reply_count }}</div>
+    <div class="sp-kpi-hint">Reply rate {{ kpis.reply_rate }}%</div>
+  </div>
+  <div class="sp-kpi">
+    <div class="sp-kpi-label"><span>Meetings Booked</span><i class="fa-solid fa-calendar-check" style="color:var(--warning);"></i></div>
+    <div class="sp-kpi-value">{{ kpis.meetings_booked }}</div>
+    <div class="sp-kpi-hint">{{ kpis.messages_blocked }} blocked by guard</div>
+  </div>
+</div>
+
+<div class="sp-grid-2" style="margin-bottom:16px;">
+  <div class="sp-card">
+    <div class="sp-card-title">Go-To-Market Funnel</div>
+    <canvas id="funnelChart" height="190"></canvas>
+  </div>
+  <div class="sp-card">
+    <div class="sp-card-title">Channel Performance</div>
+    <canvas id="channelChart" height="190"></canvas>
+  </div>
+</div>
+
+<div class="sp-grid-2">
+  <div class="sp-card">
+    <div class="sp-card-title"><span>Recent Safety &amp; Activity Audit</span><a href="{% url 'web-governance' %}" style="font-size:12px; color:var(--primary);">View all →</a></div>
+    <div class="sp-table-wrap">
+      <table class="sp-table">
+        <thead><tr><th>Severity</th><th>Action</th><th>Summary</th></tr></thead>
+        <tbody>
+          {% for a in audit_logs %}
+          <tr>
+            <td><span class="sp-badge {% if a.severity == 'blocked' %}sp-badge-danger{% elif a.severity == 'success' %}sp-badge-success{% elif a.severity == 'warning' %}sp-badge-warning{% else %}sp-badge-info{% endif %}">{{ a.severity }}</span></td>
+            <td><code>{{ a.action }}</code></td>
+            <td>{{ a.summary|truncatechars:80 }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="3" class="sp-empty">No audit logs yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="sp-card">
+    <div class="sp-card-title"><span>Recent AI Agent Runs</span><a href="{% url 'web-agents' %}" style="font-size:12px; color:var(--primary);">Agent Centre →</a></div>
+    <div class="sp-table-wrap">
+      <table class="sp-table">
+        <thead><tr><th>Agent</th><th>Model</th><th>Status</th><th>Cost</th></tr></thead>
+        <tbody>
+          {% for ex in executions %}
+          <tr>
+            <td><strong>{{ ex.agent_name }}</strong></td>
+            <td><code>{{ ex.model_used }}</code></td>
+            <td><span class="sp-badge sp-badge-success">{{ ex.status }}</span></td>
+            <td>${{ ex.cost_usd }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="4" class="sp-empty">No agent runs recorded yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const funnelData = {{ funnel_json|safe }};
+  const channelData = {{ channels_json|safe }};
+
+  new Chart(document.getElementById("funnelChart"), {
+    type: "bar",
+    data: {
+      labels: funnelData.map(d => d.stage),
+      datasets: [{ label: "Count", data: funnelData.map(d => d.count), backgroundColor: "#6366f1", borderRadius: 6 }]
+    },
+    options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+  });
+
+  new Chart(document.getElementById("channelChart"), {
+    type: "bar",
+    data: {
+      labels: channelData.map(d => d.channel),
+      datasets: [
+        { label: "Sent", data: channelData.map(d => d.sent), backgroundColor: "#6366f1", borderRadius: 4 },
+        { label: "Opened", data: channelData.map(d => d.opened), backgroundColor: "#4f46e5", borderRadius: 4 },
+        { label: "Replied", data: channelData.map(d => d.replied), backgroundColor: "#16a34a", borderRadius: 4 }
+      ]
+    },
+    options: { responsive: true, scales: { y: { beginAtZero: true } } }
+  });
+</script>
+{% endblock %}

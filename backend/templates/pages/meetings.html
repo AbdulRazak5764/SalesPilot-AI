@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Meeting Calendar{% endblock %}
+{% block content %}
+<div class="sp-page-header"><div><h1 class="sp-page-title">Meeting Calendar</h1><p class="sp-page-sub">Book safe test meetings and track upcoming sessions.</p></div></div>
+<div class="sp-grid-2">
+  <form method="post" class="sp-card">
+    {% csrf_token %}
+    <div class="sp-card-title">Book Test Meeting</div>
+    <div class="sp-field"><label class="sp-label">Contact</label>
+      <select class="sp-select" name="contact_id">{% for c in contacts %}<option value="{{ c.id }}">{{ c.full_name }} — {{ c.company.name }}</option>{% endfor %}</select>
+    </div>
+    <div class="sp-field"><label class="sp-label">Title</label><input class="sp-input" name="title" value="HireFlow AI Intro Call" required></div>
+    <div class="sp-field"><label class="sp-label">Slot</label>
+      <select class="sp-select" name="scheduled_at">{% for s in slots %}<option value="{{ s.scheduled_at }}">{{ s.label }}</option>{% endfor %}</select>
+    </div>
+    <button class="sp-btn sp-btn-primary sp-btn-sm">Book Meeting</button>
+  </form>
+  <div class="sp-card">
+    <div class="sp-card-title">Booked Meetings ({{ meetings|length }})</div>
+    {% for m in meetings %}
+      <div style="padding:10px 0; border-bottom:1px solid var(--border);"><strong>{{ m.title }}</strong> <span class="sp-badge sp-badge-success">{{ m.status }}</span><div style="font-size:12px; color:var(--text-muted);">{{ m.contact.full_name }} · {{ m.scheduled_at }}</div></div>
+    {% empty %}<div class="sp-empty">No meetings booked yet.</div>{% endfor %}
+  </div>
+</div>
+{% endblock %}

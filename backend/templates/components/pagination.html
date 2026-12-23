@@ -1,0 +1,11 @@
+{% if page_obj and page_obj.has_other_pages %}
+  <div class="sp-row-actions" style="margin-top:14px; justify-content:flex-end;">
+    {% if page_obj.has_previous %}
+      <a class="sp-btn sp-btn-secondary sp-btn-sm" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+    {% endif %}
+    <span class="sp-badge sp-badge-neutral">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+      <a class="sp-btn sp-btn-secondary sp-btn-sm" href="?page={{ page_obj.next_page_number }}">Next</a>
+    {% endif %}
+  </div>
+{% endif %}

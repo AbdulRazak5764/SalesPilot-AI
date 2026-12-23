@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Lead Management{% endblock %}
+{% block content %}
+<div class="sp-page-header">
+  <div><h1 class="sp-page-title">Lead Management</h1><p class="sp-page-sub">Searchable, filterable leads with deterministic 0–100 scoring &amp; explainability.</p></div>
+  <form method="post">{% csrf_token %}<input type="hidden" name="action" value="rescore"><button class="sp-btn sp-btn-secondary sp-btn-sm"><i class="fa-solid fa-rotate"></i> Rescore All</button></form>
+</div>
+<form method="get" class="sp-card" style="margin-bottom:16px; display:flex; gap:10px; flex-wrap:wrap;">
+  <input class="sp-input" name="q" placeholder="Search company or email..." value="{{ request.GET.q|default:'' }}" style="max-width:300px;">
+  <select class="sp-select" name="status" style="max-width:180px;">
+    <option value="">All statuses</option>
+    <option value="qualified" {% if status_f == 'qualified' %}selected{% endif %}>Qualified</option>
+    <option value="handoff" {% if status_f == 'handoff' %}selected{% endif %}>Human Handoff</option>
+    <option value="suppressed" {% if status_f == 'suppressed' %}selected{% endif %}>Suppressed / DNC</option>
+  </select>
+  <button class="sp-btn sp-btn-primary sp-btn-sm">Filter</button>
+</form>
+<div class="sp-card">
+  <div class="sp-table-wrap">
+    <table class="sp-table">
+      <thead><tr><th>Contact</th><th>Company</th><th>Industry / Size</th><th>Score</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        {% for l in page_obj %}
+        <tr>
+          <td><strong>{{ l.contact.full_name }}</strong><div style="font-size:11px; color:var(--text-muted);">{{ l.contact.job_title }} · {{ l.contact.email }}</div></td>
+          <td><strong>{{ l.company.name }}</strong><div style="font-size:11px; color:var(--text-muted);">{{ l.company.domain }}</div></td>
+          <td>{{ l.company.industry }} · {{ l.company.employee_count }}</td>
+          <td><strong>{{ l.score }}</strong>/100</td>
+          <td><span class="sp-badge {% if l.status == 'suppressed' %}sp-badge-danger{% elif l.status == 'qualified' %}sp-badge-success{% else %}sp-badge-info{% endif %}">{{ l.status }}</span></td>
+          <td><a class="sp-btn sp-btn-secondary sp-btn-sm" href="{% url 'web-lead-detail' l.id %}">Explain →</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="sp-empty">No leads match your filter.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "components/pagination.html" %}
+</div>
+{% endblock %}

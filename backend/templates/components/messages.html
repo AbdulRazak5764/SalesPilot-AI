@@ -1,0 +1,7 @@
+{% if messages %}
+  {% for message in messages %}
+    <div class="sp-alert sp-alert-{{ message.tags|default:'info' }}">
+      {{ message }}
+    </div>
+  {% endfor %}
+{% endif %}

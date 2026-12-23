@@ -1,0 +1,66 @@
+<aside class="sp-sidebar" id="sp-sidebar">
+  <div class="sp-brand">
+    <div class="sp-brand-mark">S</div>
+    <div class="sp-hide-collapsed">
+      <div class="sp-brand-title">SalesPilot AI</div>
+      <div class="sp-brand-sub">{{ request.user.workspace.name|default:"HireFlow AI" }}</div>
+    </div>
+  </div>
+
+  <div class="sp-nav-group">
+    <div class="sp-nav-label" onclick="spToggleGroup(this)"><span class="sp-hide-collapsed">Overview</span><i class="fa-solid fa-chevron-down sp-hide-collapsed"></i></div>
+    <div class="sp-nav-items">
+      <a href="{% url 'web-dashboard' %}" class="sp-nav-link {% if active_nav == 'dashboard' %}active{% endif %}"><i class="fa-solid fa-chart-line"></i><span class="sp-hide-collapsed">Executive Dashboard</span></a>
+      <a href="{% url 'web-onboarding' %}" class="sp-nav-link {% if active_nav == 'onboarding' %}active{% endif %}"><i class="fa-solid fa-wand-magic-sparkles"></i><span class="sp-hide-collapsed">Setup Wizard</span></a>
+      <a href="{% url 'web-agents' %}" class="sp-nav-link {% if active_nav == 'agents' %}active{% endif %}"><i class="fa-solid fa-robot"></i><span class="sp-hide-collapsed">AI Agent Centre</span></a>
+    </div>
+  </div>
+
+  <div class="sp-nav-group">
+    <div class="sp-nav-label" onclick="spToggleGroup(this)"><span class="sp-hide-collapsed">Strategy &amp; Market</span><i class="fa-solid fa-chevron-down sp-hide-collapsed"></i></div>
+    <div class="sp-nav-items">
+      <a href="{% url 'web-business' %}" class="sp-nav-link {% if active_nav == 'business' %}active{% endif %}"><i class="fa-solid fa-building"></i><span class="sp-hide-collapsed">Business Profile</span></a>
+      <a href="{% url 'web-knowledge' %}" class="sp-nav-link {% if active_nav == 'knowledge' %}active{% endif %}"><i class="fa-solid fa-database"></i><span class="sp-hide-collapsed">Knowledge Base</span></a>
+      <a href="{% url 'web-research' %}" class="sp-nav-link {% if active_nav == 'research' %}active{% endif %}"><i class="fa-solid fa-globe"></i><span class="sp-hide-collapsed">Market Research</span></a>
+      <a href="{% url 'web-icp' %}" class="sp-nav-link {% if active_nav == 'icp' %}active{% endif %}"><i class="fa-solid fa-bullseye"></i><span class="sp-hide-collapsed">ICP Builder</span></a>
+    </div>
+  </div>
+
+  <div class="sp-nav-group">
+    <div class="sp-nav-label" onclick="spToggleGroup(this)"><span class="sp-hide-collapsed">Leads &amp; Outreach</span><i class="fa-solid fa-chevron-down sp-hide-collapsed"></i></div>
+    <div class="sp-nav-items">
+      <a href="{% url 'web-discovery' %}" class="sp-nav-link {% if active_nav == 'discovery' %}active{% endif %}"><i class="fa-solid fa-magnifying-glass"></i><span class="sp-hide-collapsed">Lead Discovery</span></a>
+      <a href="{% url 'web-leads' %}" class="sp-nav-link {% if active_nav == 'leads' %}active{% endif %}"><i class="fa-solid fa-users"></i><span class="sp-hide-collapsed">Lead Management</span></a>
+      <a href="{% url 'web-campaigns' %}" class="sp-nav-link {% if active_nav == 'campaigns' %}active{% endif %}"><i class="fa-solid fa-layer-group"></i><span class="sp-hide-collapsed">Campaigns</span></a>
+      <a href="{% url 'web-approvals' %}" class="sp-nav-link {% if active_nav == 'approvals' %}active{% endif %}"><i class="fa-solid fa-circle-check"></i><span class="sp-hide-collapsed">Approval Queue</span></a>
+    </div>
+  </div>
+
+  <div class="sp-nav-group">
+    <div class="sp-nav-label" onclick="spToggleGroup(this)"><span class="sp-hide-collapsed">Channels &amp; Inbox</span><i class="fa-solid fa-chevron-down sp-hide-collapsed"></i></div>
+    <div class="sp-nav-items">
+      <a href="{% url 'web-email' %}" class="sp-nav-link {% if active_nav == 'email' %}active{% endif %}"><i class="fa-solid fa-envelope"></i><span class="sp-hide-collapsed">Email Simulator</span></a>
+      <a href="{% url 'web-linkedin' %}" class="sp-nav-link {% if active_nav == 'linkedin' %}active{% endif %}"><i class="fa-brands fa-linkedin"></i><span class="sp-hide-collapsed">LinkedIn Tasks</span></a>
+      <a href="{% url 'web-phone' %}" class="sp-nav-link {% if active_nav == 'phone' %}active{% endif %}"><i class="fa-solid fa-phone"></i><span class="sp-hide-collapsed">Phone Simulator</span></a>
+      <a href="{% url 'web-inbox' %}" class="sp-nav-link {% if active_nav == 'inbox' %}active{% endif %}"><i class="fa-solid fa-inbox"></i><span class="sp-hide-collapsed">Unified Inbox</span></a>
+    </div>
+  </div>
+
+  <div class="sp-nav-group">
+    <div class="sp-nav-label" onclick="spToggleGroup(this)"><span class="sp-hide-collapsed">Pipeline &amp; Growth</span><i class="fa-solid fa-chevron-down sp-hide-collapsed"></i></div>
+    <div class="sp-nav-items">
+      <a href="{% url 'web-pipeline' %}" class="sp-nav-link {% if active_nav == 'pipeline' %}active{% endif %}"><i class="fa-solid fa-table-columns"></i><span class="sp-hide-collapsed">Sales Pipeline</span></a>
+      <a href="{% url 'web-meetings' %}" class="sp-nav-link {% if active_nav == 'meetings' %}active{% endif %}"><i class="fa-solid fa-calendar-check"></i><span class="sp-hide-collapsed">Meeting Calendar</span></a>
+      <a href="{% url 'web-analytics' %}" class="sp-nav-link {% if active_nav == 'analytics' %}active{% endif %}"><i class="fa-solid fa-chart-column"></i><span class="sp-hide-collapsed">Campaign Analytics</span></a>
+      <a href="{% url 'web-learning' %}" class="sp-nav-link {% if active_nav == 'learning' %}active{% endif %}"><i class="fa-solid fa-bolt"></i><span class="sp-hide-collapsed">AI Learning Centre</span></a>
+    </div>
+  </div>
+
+  <div class="sp-nav-group" style="margin-bottom:18px;">
+    <div class="sp-nav-label" onclick="spToggleGroup(this)"><span class="sp-hide-collapsed">Governance</span><i class="fa-solid fa-chevron-down sp-hide-collapsed"></i></div>
+    <div class="sp-nav-items">
+      <a href="{% url 'web-governance' %}" class="sp-nav-link {% if active_nav == 'governance' %}active{% endif %}"><i class="fa-solid fa-shield-halved"></i><span class="sp-hide-collapsed">Rule 9 &amp; Audit</span></a>
+      <a href="/api/docs/" target="_blank" class="sp-nav-link"><i class="fa-solid fa-code"></i><span class="sp-hide-collapsed">Swagger API Docs</span></a>
+    </div>
+  </div>
+</aside>

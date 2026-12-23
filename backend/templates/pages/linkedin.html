@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}LinkedIn Tasks{% endblock %}
+{% block content %}
+<div class="sp-page-header"><div><h1 class="sp-page-title">LinkedIn Manual Tasks</h1><p class="sp-page-sub">Human-only workflow. Automated LinkedIn messaging is forbidden in code.</p></div></div>
+<div class="sp-grid-2">
+  {% for t in tasks %}
+  <div class="sp-card">
+    <div class="sp-card-title"><span><i class="fa-brands fa-linkedin" style="color:#2563eb;"></i> {{ t.contact.full_name }}</span><span class="sp-badge sp-badge-warning">{{ t.status }}</span></div>
+    <pre style="white-space:pre-wrap; font-family:inherit; background:var(--card-subtle); padding:10px; border-radius:8px; font-size:13px; margin-bottom:10px;">{{ t.body }}</pre>
+    {% if t.status != 'manual_completed' %}
+    <div class="sp-row-actions">
+      <form method="post">{% csrf_token %}<input type="hidden" name="message_id" value="{{ t.id }}"><input type="hidden" name="action" value="manual"><button class="sp-btn sp-btn-success sp-btn-sm">Mark Sent Manually</button></form>
+      <form method="post">{% csrf_token %}<input type="hidden" name="message_id" value="{{ t.id }}"><input type="hidden" name="action" value="test_auto"><button class="sp-btn sp-btn-danger sp-btn-sm">Test Auto-Block</button></form>
+    </div>
+    {% endif %}
+  </div>
+  {% empty %}<div class="sp-card sp-empty">No LinkedIn tasks queued.</div>{% endfor %}
+</div>
+{% endblock %}

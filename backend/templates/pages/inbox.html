@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Unified Inbox{% endblock %}
+{% block content %}
+<div class="sp-page-header"><div><h1 class="sp-page-title">Unified Inbox</h1><p class="sp-page-sub">Email &amp; WhatsApp conversations with AI reply classification and human handoff.</p></div></div>
+<div class="sp-grid-3">
+  <div class="sp-card">
+    <div class="sp-card-title">Conversations ({{ conversations|length }})</div>
+    {% for c in conversations %}
+      <a href="?c={{ c.id }}" style="display:block; padding:10px; border-radius:8px; margin-bottom:6px; border:1px solid var(--border); background:{% if active and active.id == c.id %}var(--primary-soft){% else %}var(--card-subtle){% endif %};">
+        <div style="font-weight:600;">{{ c.contact.full_name }}</div>
+        <div style="font-size:11px; color:var(--text-muted);">{{ c.company.name }} · {{ c.channel }}</div>
+      </a>
+    {% empty %}<div class="sp-empty">No conversations yet.</div>{% endfor %}
+  </div>
+  <div class="sp-card" style="grid-column:span 2;">
+    {% if active %}
+      <div class="sp-card-title"><span>{{ active.contact.full_name }} ({{ active.company.name }})</span><span class="sp-badge sp-badge-info">{{ active.status }}</span></div>
+      {% for r in active.replies.all %}
+        <div style="padding:10px; border-radius:8px; margin-bottom:8px; background:{% if r.direction == 'inbound' %}var(--card-subtle){% else %}var(--primary-soft){% endif %};">
+          <div style="font-size:11px; margin-bottom:4px;"><strong>{{ r.direction|title }}</strong> · <span class="sp-badge sp-badge-neutral">{{ r.classification }}</span></div>
+          <div>{{ r.body }}</div>
+        </div>
+      {% endfor %}
+      <form method="post" style="display:flex; gap:8px; margin-top:12px;">
+        {% csrf_token %}
+        <input class="sp-input" name="body" placeholder="Write a human follow-up reply..." required>
+        <button class="sp-btn sp-btn-primary sp-btn-sm">Send</button>
+      </form>
+    {% else %}<div class="sp-empty">Select a conversation.</div>{% endif %}
+  </div>
+</div>
+{% endblock %}

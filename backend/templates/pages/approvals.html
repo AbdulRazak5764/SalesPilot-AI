@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Approval Queue{% endblock %}
+{% block content %}
+<div class="sp-page-header"><div><h1 class="sp-page-title">Outreach Approval Queue</h1><p class="sp-page-sub">Human approval is required before any email or WhatsApp sandbox send.</p></div></div>
+{% for m in messages_list %}
+<div class="sp-card" style="margin-bottom:12px;">
+  <div class="sp-card-title">
+    <span>{{ m.contact.full_name }} · <small style="color:var(--text-muted);">{{ m.company.name }} · {{ m.channel }} · v{{ m.current_version }}</small></span>
+    <span class="sp-badge {% if m.status == 'blocked' or m.status == 'rejected' %}sp-badge-danger{% elif m.status == 'approved' or m.status == 'sent' %}sp-badge-success{% else %}sp-badge-warning{% endif %}">{{ m.status }}</span>
+  </div>
+  {% if m.subject %}<div style="font-size:13px; font-weight:600; margin-bottom:4px;">{{ m.subject }}</div>{% endif %}
+  <pre style="white-space:pre-wrap; font-family:inherit; background:var(--card-subtle); padding:10px; border-radius:8px; font-size:13px; margin-bottom:10px;">{{ m.body }}</pre>
+  {% if m.blocked_reason %}<div class="sp-alert sp-alert-danger" style="font-size:12px;">{{ m.blocked_reason }}</div>{% endif %}
+  <div class="sp-row-actions">
+    {% if m.status == 'pending_approval' %}
+      <form method="post">{% csrf_token %}<input type="hidden" name="message_id" value="{{ m.id }}"><input type="hidden" name="action" value="approve"><button class="sp-btn sp-btn-success sp-btn-sm">Approve v{{ m.current_version }}</button></form>
+      <form method="post">{% csrf_token %}<input type="hidden" name="message_id" value="{{ m.id }}"><input type="hidden" name="action" value="reject"><button class="sp-btn sp-btn-danger sp-btn-sm">Reject</button></form>
+    {% elif m.status == 'approved' or m.status == 'blocked' %}
+      <form method="post">{% csrf_token %}<input type="hidden" name="message_id" value="{{ m.id }}"><input type="hidden" name="action" value="send"><button class="sp-btn sp-btn-primary sp-btn-sm">Send (Guard Checked)</button></form>
+    {% endif %}
+  </div>
+</div>
+{% empty %}<div class="sp-card sp-empty">No outreach messages in queue.</div>{% endfor %}
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Email Simulator{% endblock %}
+{% block content %}
+<div class="sp-page-header"><div><h1 class="sp-page-title">Email Simulator &amp; Mailtrap Sandbox</h1><p class="sp-page-sub">All sends pass Rule 9 RecipientSafetyGuard before hitting Mailtrap.</p></div></div>
+<form method="post" class="sp-card" style="margin-bottom:16px;">
+  {% csrf_token %}
+  <div class="sp-card-title">Compose Safe Sandbox Email</div>
+  <div class="sp-grid-2">
+    <div class="sp-field"><label class="sp-label">To (must be in ALLOWED_TEST_EMAILS)</label><input class="sp-input" type="email" name="to_email" required placeholder="abdulrazakshaik87@gmail.com"></div>
+    <div class="sp-field"><label class="sp-label">Subject</label><input class="sp-input" name="subject" value="SalesPilot AI Sandbox Test" required></div>
+  </div>
+  <div class="sp-field"><label class="sp-label">Body</label><textarea class="sp-textarea" rows="3" name="body" required>Hello from SalesPilot AI Enterprise Django UI (Mailtrap Sandbox).</textarea></div>
+  <button class="sp-btn sp-btn-primary sp-btn-sm"><i class="fa-solid fa-paper-plane"></i> Send via Sandbox Guard</button>
+</form>
+<div class="sp-card">
+  <div class="sp-card-title">Email Event History</div>
+  <table class="sp-table">
+    <thead><tr><th>Event</th><th>Contact</th><th>Detail</th><th>Sim Date</th></tr></thead>
+    <tbody>{% for e in events %}<tr><td><span class="sp-badge {% if e.event_type == 'blocked' %}sp-badge-danger{% else %}sp-badge-info{% endif %}">{{ e.event_type }}</span></td><td>{{ e.contact.full_name }}</td><td>{{ e.detail }}</td><td>{{ e.simulated_date }}</td></tr>{% endfor %}</tbody>
+  </table>
+</div>
+{% endblock %}

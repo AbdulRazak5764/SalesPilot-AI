@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Business Profile{% endblock %}
+{% block content %}
+<div class="sp-page-header"><div><h1 class="sp-page-title">Business Profile</h1><p class="sp-page-sub">Configure the B2B business your AI agents sell for.</p></div></div>
+<form method="post" class="sp-card" style="max-width:780px;">
+  {% csrf_token %}
+  <div class="sp-grid-2">
+    <div class="sp-field"><label class="sp-label">Business Name</label><input class="sp-input" name="name" value="{{ profile.name }}"></div>
+    <div class="sp-field"><label class="sp-label">Industry</label><input class="sp-input" name="industry" value="{{ profile.industry }}"></div>
+  </div>
+  <div class="sp-grid-2">
+    <div class="sp-field"><label class="sp-label">Website</label><input class="sp-input" name="website" value="{{ profile.website }}"></div>
+    <div class="sp-field"><label class="sp-label">Target Region</label><input class="sp-input" name="target_region" value="{{ profile.target_region }}"></div>
+  </div>
+  <div class="sp-field"><label class="sp-label">Tagline</label><input class="sp-input" name="tagline" value="{{ profile.tagline }}"></div>
+  <div class="sp-field"><label class="sp-label">Description</label><textarea class="sp-textarea" rows="3" name="description">{{ profile.description }}</textarea></div>
+  <div class="sp-field"><label class="sp-label">Value Proposition</label><textarea class="sp-textarea" rows="2" name="value_proposition">{{ profile.value_proposition }}</textarea></div>
+  <button type="submit" class="sp-btn sp-btn-primary">Save Business Profile</button>
+</form>
+{% endblock %}

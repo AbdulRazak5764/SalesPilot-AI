@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Campaign Analytics{% endblock %}
+{% block content %}
+<div class="sp-page-header"><div><h1 class="sp-page-title">Campaign Analytics</h1><p class="sp-page-sub">100% database-driven performance &amp; message-idea traceability.</p></div></div>
+<div class="sp-grid-4" style="margin-bottom:16px;">
+  <div class="sp-kpi"><div class="sp-kpi-label">Open Rate</div><div class="sp-kpi-value">{{ kpis.open_rate }}%</div></div>
+  <div class="sp-kpi"><div class="sp-kpi-label">Reply Rate</div><div class="sp-kpi-value">{{ kpis.reply_rate }}%</div></div>
+  <div class="sp-kpi"><div class="sp-kpi-label">Positive Reply Rate</div><div class="sp-kpi-value">{{ kpis.positive_reply_rate }}%</div></div>
+  <div class="sp-kpi"><div class="sp-kpi-label">Lead → Meeting</div><div class="sp-kpi-value">{{ kpis.conversion_rate }}%</div></div>
+</div>
+<div class="sp-grid-2">
+  <div class="sp-card"><div class="sp-card-title">Leads by Industry</div><canvas id="indChart" height="190"></canvas></div>
+  <div class="sp-card">
+    <div class="sp-card-title">Message Idea Traceability</div>
+    <table class="sp-table"><thead><tr><th>Idea</th><th>Drafted</th><th>Sent</th></tr></thead>
+      <tbody>{% for m in message_ideas %}<tr><td>{{ m.idea }}</td><td>{{ m.drafted }}</td><td>{{ m.sent }}</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+  const indData = {{ industries_json|safe }};
+  new Chart(document.getElementById("indChart"), {
+    type: "bar",
+    data: {
+      labels: indData.map(i => i.industry),
+      datasets: [
+        { label: "Total", data: indData.map(i => i.leads), backgroundColor: "#6366f1", borderRadius: 4 },
+        { label: "Qualified", data: indData.map(i => i.qualified), backgroundColor: "#16a34a", borderRadius: 4 }
+      ]
+    },
+    options: { responsive: true, scales: { y: { beginAtZero: true } } }
+  });
+</script>
+{% endblock %}

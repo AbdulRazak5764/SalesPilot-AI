@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Lead Detail — {{ lead.contact.full_name }}{% endblock %}
+{% block content %}
+<a href="{% url 'web-leads' %}" class="sp-btn sp-btn-secondary sp-btn-sm" style="margin-bottom:14px;">← Back to Leads</a>
+<div class="sp-page-header">
+  <div><h1 class="sp-page-title">{{ lead.contact.full_name }} — {{ lead.company.name }}</h1><p class="sp-page-sub">{{ lead.contact.job_title }} · {{ lead.contact.email }}</p></div>
+  <form method="post">{% csrf_token %}<button class="sp-btn sp-btn-primary sp-btn-sm">Refresh Score</button></form>
+</div>
+<div class="sp-card" style="margin-bottom:16px;">
+  <div class="sp-card-title">Plain-English Explanation <span class="sp-badge sp-badge-info">{{ lead.score }}/100</span></div>
+  <p>{{ lead.explanation }}</p>
+</div>
+{% if lead.score_detail %}
+<div class="sp-card">
+  <div class="sp-card-title">Deterministic Score Breakdown</div>
+  <table class="sp-table">
+    <thead><tr><th>Factor</th><th>Points</th></tr></thead>
+    <tbody>
+      <tr><td>Industry Fit</td><td><strong>{{ lead.score_detail.industry_fit }}</strong> / 25</td></tr>
+      <tr><td>Company Size Fit</td><td><strong>{{ lead.score_detail.company_size_fit }}</strong> / 20</td></tr>
+      <tr><td>Job Title Relevance</td><td><strong>{{ lead.score_detail.job_title_relevance }}</strong> / 15</td></tr>
+      <tr><td>Pain Point Relevance</td><td><strong>{{ lead.score_detail.pain_point_relevance }}</strong> / 20</td></tr>
+      <tr><td>Buying Signal Strength</td><td><strong>{{ lead.score_detail.buying_signal_strength }}</strong> / 20</td></tr>
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

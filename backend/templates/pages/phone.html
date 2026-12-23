@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Phone Simulator{% endblock %}
+{% block content %}
+<div class="sp-page-header"><div><h1 class="sp-page-title">Phone Simulator</h1><p class="sp-page-sub">Text-based call preparation, simulated prospect response &amp; AI reply classification.</p></div></div>
+<div class="sp-grid-2">
+  <form method="post" class="sp-card">
+    {% csrf_token %}
+    <div class="sp-card-title">Log Simulated Call Outcome</div>
+    <div class="sp-field"><label class="sp-label">Contact</label>
+      <select class="sp-select" name="contact_id">{% for c in contacts %}<option value="{{ c.id }}">{{ c.full_name }} ({{ c.company.name }})</option>{% endfor %}</select>
+    </div>
+    <div class="sp-field"><label class="sp-label">Prospect Response / Notes</label><textarea class="sp-textarea" rows="3" name="body" required>Yes, happy to schedule a quick intro call next week.</textarea></div>
+    <button class="sp-btn sp-btn-primary sp-btn-sm">Log &amp; Classify Call</button>
+  </form>
+  <div class="sp-card">
+    <div class="sp-card-title">Call Scripts ({{ scripts|length }})</div>
+    {% for s in scripts %}<div style="padding:8px 0; border-bottom:1px solid var(--border);"><strong>{{ s.contact.full_name }}</strong><div style="font-size:12px; color:var(--text-muted);">{{ s.body }}</div></div>{% empty %}<div class="sp-empty">No call scripts yet.</div>{% endfor %}
+  </div>
+</div>
+{% endblock %}

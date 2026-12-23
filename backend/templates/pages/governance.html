@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Governance, Rule 9 & Audit{% endblock %}
+{% block content %}
+<div class="sp-page-header"><div><h1 class="sp-page-title">Governance, Rule 9 &amp; Security</h1><p class="sp-page-sub">Sandbox allowlist, Do Not Contact list, limits, team, and immutable audit trail.</p></div></div>
+
+<div class="sp-grid-3" style="margin-bottom:16px;">
+  <div class="sp-card"><div class="sp-card-title">Email Provider</div><strong>{{ integrations.email.provider }}</strong><div style="font-size:12px; color:var(--text-muted);">Mode: {{ integrations.email.mode }}</div></div>
+  <div class="sp-card"><div class="sp-card-title">WhatsApp Provider</div><strong>{{ integrations.whatsapp.provider }}</strong><div style="font-size:12px; color:var(--text-muted);">Mode: {{ integrations.whatsapp.mode }}</div></div>
+  <div class="sp-card"><div class="sp-card-title">LLM Provider</div><strong>{{ integrations.llm.provider }} ({{ integrations.llm.model }})</strong><div style="font-size:12px; color:var(--text-muted);">OUTBOUND_MODE: {{ integrations.outbound_mode }}</div></div>
+</div>
+
+<div class="sp-grid-2" style="margin-bottom:16px;">
+  <form method="post" class="sp-card">
+    {% csrf_token %}<input type="hidden" name="action" value="add_dnc">
+    <div class="sp-card-title">Add Do Not Contact Record</div>
+    <div class="sp-grid-2">
+      <div class="sp-field"><label class="sp-label">Email</label><input class="sp-input" name="email" placeholder="person@domain.example"></div>
+      <div class="sp-field"><label class="sp-label">Domain</label><input class="sp-input" name="domain" placeholder="company.example"></div>
+    </div>
+    <div class="sp-field"><label class="sp-label">Reason</label>
+      <select class="sp-select" name="reason"><option value="customer">Customer</option><option value="competitor">Competitor</option><option value="unsubscribed">Unsubscribed</option><option value="bounced">Bounced</option><option value="manual">Manual</option></select>
+    </div>
+    <button class="sp-btn sp-btn-danger sp-btn-sm">Add to DNC</button>
+  </form>
+
+  <form method="post" class="sp-card">
+    {% csrf_token %}<input type="hidden" name="action" value="save_settings">
+    <div class="sp-card-title">Workspace Send Limits</div>
+    <div class="sp-grid-2">
+      <div class="sp-field"><label class="sp-label">Daily Limit</label><input class="sp-input" type="number" name="daily_send_limit" value="{{ ws_settings.daily_send_limit }}"></div>
+      <div class="sp-field"><label class="sp-label">Monthly Limit</label><input class="sp-input" type="number" name="monthly_send_limit" value="{{ ws_settings.monthly_send_limit }}"></div>
+    </div>
+    <button class="sp-btn sp-btn-primary sp-btn-sm">Save Limits</button>
+  </form>
+</div>
+
+<div class="sp-card" style="margin-bottom:16px;">
+  <div class="sp-card-title">Do Not Contact Records ({{ suppressions|length }})</div>
+  <table class="sp-table"><thead><tr><th>Target</th><th>Reason</th><th>Notes</th></tr></thead>
+    <tbody>{% for s in suppressions %}<tr><td><code>{{ s.email|default:s.domain }}</code></td><td><span class="sp-badge sp-badge-danger">{{ s.reason }}</span></td><td>{{ s.notes }}</td></tr>{% endfor %}</tbody>
+  </table>
+</div>
+
+<div class="sp-card">
+  <div class="sp-card-title">Audit Logs (Latest 40)</div>
+  <table class="sp-table"><thead><tr><th>Severity</th><th>Action</th><th>Actor</th><th>Summary</th><th>Sim Date</th></tr></thead>
+    <tbody>{% for a in audit_logs %}<tr><td><span class="sp-badge {% if a.severity == 'blocked' %}sp-badge-danger{% elif a.severity == 'success' %}sp-badge-success{% else %}sp-badge-info{% endif %}">{{ a.severity }}</span></td><td><code>{{ a.action }}</code></td><td>{{ a.actor_label }}</td><td>{{ a.summary }}</td><td>{{ a.simulated_date }}</td></tr>{% endfor %}</tbody>
+  </table>
+</div>
+{% endblock %}

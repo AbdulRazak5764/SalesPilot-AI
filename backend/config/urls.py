@@ -20,4 +20,6 @@ urlpatterns = [
     path("api/", include("apps.simulation.urls")),
     path("api/", include("apps.analytics.urls")),
     path("api/", include("apps.audit.urls")),
+    # Enterprise Django Templates Web UI (HTML5 + CSS3 + Vanilla JS)
+    path("", include("apps.web.urls")),
 ]

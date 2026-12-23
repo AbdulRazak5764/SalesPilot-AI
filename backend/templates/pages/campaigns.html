@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Campaigns{% endblock %}
+{% block content %}
+<div class="sp-page-header"><div><h1 class="sp-page-title">Campaign Management</h1><p class="sp-page-sub">Create, pause/resume, and draft grounded Email, WhatsApp, LinkedIn &amp; Phone outreach.</p></div></div>
+<form method="post" class="sp-card" style="margin-bottom:16px;">
+  {% csrf_token %}<input type="hidden" name="action" value="create">
+  <div class="sp-grid-4" style="align-items:end;">
+    <div><label class="sp-label">Campaign Name</label><input class="sp-input" name="name" required placeholder="Q1 SaaS Outreach"></div>
+    <div><label class="sp-label">Daily Limit</label><input class="sp-input" type="number" name="daily_limit" value="5"></div>
+    <div><label class="sp-label">Total Limit</label><input class="sp-input" type="number" name="total_limit" value="40"></div>
+    <button class="sp-btn sp-btn-primary">Create Campaign</button>
+  </div>
+</form>
+<div class="sp-grid-2">
+  {% for c in campaigns %}
+  <div class="sp-card">
+    <div class="sp-card-title"><span>{{ c.name }}</span><span class="sp-badge {% if c.status == 'active' %}sp-badge-success{% else %}sp-badge-warning{% endif %}">{{ c.status }}</span></div>
+    <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">Limits: {{ c.daily_limit }}/day · {{ c.total_limit }} total · Mode: {{ c.mode }}</p>
+    <div class="sp-row-actions">
+      <form method="post">{% csrf_token %}<input type="hidden" name="action" value="draft"><input type="hidden" name="campaign_id" value="{{ c.id }}"><input type="hidden" name="channel" value="email"><button class="sp-btn sp-btn-primary sp-btn-sm">Draft Emails</button></form>
+      <form method="post">{% csrf_token %}<input type="hidden" name="action" value="draft"><input type="hidden" name="campaign_id" value="{{ c.id }}"><input type="hidden" name="channel" value="whatsapp"><button class="sp-btn sp-btn-secondary sp-btn-sm">Draft WhatsApp</button></form>
+      <form method="post">{% csrf_token %}<input type="hidden" name="action" value="toggle"><input type="hidden" name="campaign_id" value="{{ c.id }}"><button class="sp-btn sp-btn-secondary sp-btn-sm">Pause / Resume</button></form>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}AI Agent Centre{% endblock %}
+{% block content %}
+<div class="sp-page-header"><div><h1 class="sp-page-title">AI Agent Centre</h1><p class="sp-page-sub">9 specialized agents with real execution history, token tracking, and USD cost accounting.</p></div></div>
+<div class="sp-grid-3" style="margin-bottom:16px;">
+  {% for name, desc, key in catalog %}
+  <div class="sp-card">
+    <div class="sp-card-title"><span><i class="fa-solid fa-robot" style="color:var(--primary);"></i> {{ name }}</span><span class="sp-badge sp-badge-success">ready</span></div>
+    <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">{{ desc }}</p>
+    {% if key %}
+      <form method="post">{% csrf_token %}<input type="hidden" name="agent_key" value="{{ key }}"><button class="sp-btn sp-btn-primary sp-btn-sm">Run Agent</button></form>
+    {% else %}
+      <span class="sp-badge sp-badge-neutral">Triggered via Campaigns / Inbox</span>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+<div class="sp-card">
+  <div class="sp-card-title">Execution History</div>
+  <div class="sp-table-wrap">
+    <table class="sp-table">
+      <thead><tr><th>Agent</th><th>Task</th><th>Model</th><th>Tokens</th><th>Cost (USD)</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for ex in executions %}
+        <tr><td><strong>{{ ex.agent_name }}</strong></td><td>{{ ex.task }}</td><td><code>{{ ex.model_used }}</code></td><td>{{ ex.tokens_estimated }}</td><td>${{ ex.cost_usd }}</td><td><span class="sp-badge sp-badge-success">{{ ex.status }}</span></td></tr>
+        {% empty %}<tr><td colspan="6" class="sp-empty">No executions yet.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

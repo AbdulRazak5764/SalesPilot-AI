@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Sales Pipeline{% endblock %}
+{% block content %}
+<div class="sp-page-header"><div><h1 class="sp-page-title">Sales Pipeline (Kanban)</h1><p class="sp-page-sub">Move accounts across stages cleanly with persistent DB updates.</p></div></div>
+<div class="sp-kanban">
+  {% for key, label, items in columns %}
+  <div class="sp-kanban-col">
+    <div class="sp-kanban-head"><span>{{ label }}</span><span class="sp-badge sp-badge-neutral">{{ items|length }}</span></div>
+    {% for a in items %}
+    <div class="sp-kanban-card">
+      <div style="font-weight:700;">{{ a.company.name }}</div>
+      <div style="font-size:11px; color:var(--text-muted); margin-bottom:6px;">{{ a.primary_contact.full_name|default:"" }}</div>
+      <form method="post" style="display:flex; gap:4px;">
+        {% csrf_token %}
+        <input type="hidden" name="account_id" value="{{ a.id }}">
+        <select name="stage" class="sp-select" style="font-size:11px; padding:4px 6px;" onchange="this.form.submit()">
+          {% for sk, sl in stages %}<option value="{{ sk }}" {% if sk == a.stage %}selected{% endif %}>{{ sl }}</option>{% endfor %}
+        </select>
+      </form>
+    </div>
+    {% endfor %}
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

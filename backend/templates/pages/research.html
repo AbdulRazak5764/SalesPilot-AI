@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Market Research{% endblock %}
+{% block content %}
+<div class="sp-page-header">
+  <div><h1 class="sp-page-title">Market &amp; Web Research</h1><p class="sp-page-sub">Real public web search with source attribution &amp; prompt-injection defense.</p></div>
+  <form method="post">{% csrf_token %}<input type="hidden" name="action" value="market_agent"><button class="sp-btn sp-btn-primary sp-btn-sm"><i class="fa-solid fa-sparkles"></i> Run MarketResearchAgent</button></form>
+</div>
+<form method="post" class="sp-card" style="margin-bottom:16px;">
+  {% csrf_token %}
+  <div class="sp-grid-3" style="align-items:end;">
+    <div><label class="sp-label">Company Name</label><input class="sp-input" name="company_name" placeholder="e.g. Stripe" required></div>
+    <div><label class="sp-label">Domain (optional)</label><input class="sp-input" name="domain" placeholder="stripe.com"></div>
+    <button type="submit" class="sp-btn sp-btn-primary"><i class="fa-solid fa-globe"></i> Research Company</button>
+  </div>
+</form>
+{% for rec in records %}
+<div class="sp-card" style="margin-bottom:12px;">
+  <div class="sp-card-title">
+    <span>{{ rec.company.name }} <small style="color:var(--text-muted);">via {{ rec.provider }} · {{ rec.llm_model_used }}</small></span>
+    {% if rec.prompt_injection_detected %}<span class="sp-badge sp-badge-danger">Injection Neutralized</span>{% else %}<span class="sp-badge sp-badge-success">Clean</span>{% endif %}
+  </div>
+  <p style="font-size:13px; margin-bottom:8px;">{{ rec.summary }}</p>
+  <div style="font-size:12px;"><strong>Sources:</strong>
+    {% for s in rec.sources %}<div><a href="{{ s.url }}" target="_blank" style="color:var(--primary);">{{ s.title }}</a></div>{% empty %}None{% endfor %}
+  </div>
+</div>
+{% empty %}<div class="sp-card sp-empty">No web research records yet. Enter a public company name above.</div>{% endfor %}
+{% endblock %}

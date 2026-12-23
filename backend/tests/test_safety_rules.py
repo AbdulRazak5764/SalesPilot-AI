@@ -7,7 +7,7 @@ LeadIntakeService, ReplyHandlerService, and SimulationClock.
 
 from datetime import datetime, timezone
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
 
 from apps.accounts.models import User, Workspace, WorkspaceSettings
 from apps.audit.models import AuditLog
@@ -24,6 +24,15 @@ from apps.simulation.models import SimulationClock
 from apps.simulation.services import advance_clock
 
 
+@override_settings(
+    OUTBOUND_MODE="sandbox",
+    EMAIL_PROVIDER="simulated",
+    WHATSAPP_PROVIDER="simulated",
+    ALLOWED_TEST_EMAILS=[],
+    ALLOWED_TEST_PHONE_NUMBERS=[],
+    GEMINI_API_KEY="",
+    OPENAI_API_KEY="",
+)
 class MandatorySafetyRulesTests(TestCase):
     def setUp(self):
         self.ws = Workspace.objects.create(name="Test HireFlow", slug="test-hireflow", is_demo=True)

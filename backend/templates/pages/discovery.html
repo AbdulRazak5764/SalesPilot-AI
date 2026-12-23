@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Lead Discovery{% endblock %}
+{% block content %}
+<div class="sp-page-header">
+  <div><h1 class="sp-page-title">Lead Discovery</h1><p class="sp-page-sub">Discover ICP-matched accounts or import CSV records through unified intake (dedupe + DNC + scoring).</p></div>
+  <form method="post">{% csrf_token %}<button class="sp-btn sp-btn-primary"><i class="fa-solid fa-sparkles"></i> Run Discovery Agent</button></form>
+</div>
+<div class="sp-card">
+  <div class="sp-card-title">CSV Lead Import</div>
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="csv">
+    <textarea class="sp-textarea" rows="5" name="csv_text" style="font-family:monospace; font-size:12px;">company_name,domain,industry,employee_count,first_name,last_name,email,job_title,pain_point
+Sample Corp,samplecorp.example,SaaS,150,Jordan,Lee,jordan.lee@samplecorp.example,Head of Talent,Disorganized candidate screening workflows</textarea>
+    <button type="submit" class="sp-btn sp-btn-secondary sp-btn-sm" style="margin-top:10px;">Import Through Unified Intake</button>
+  </form>
+</div>
+{% endblock %}

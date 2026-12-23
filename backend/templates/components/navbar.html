@@ -1,0 +1,26 @@
+<header class="sp-navbar">
+  <div class="sp-nav-left">
+    <button type="button" class="sp-icon-btn" onclick="spToggleSidebar()" title="Toggle sidebar">
+      <i class="fa-solid fa-bars"></i>
+    </button>
+    <form class="sp-search" action="{% url 'web-leads' %}" method="get">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="search" name="q" placeholder="Search leads, companies..." value="{{ request.GET.q|default:'' }}">
+    </form>
+  </div>
+  <div class="sp-nav-right">
+    <span class="sp-pill"><i class="fa-regular fa-clock"></i> Day {{ sim_clock.day_number|default:1 }} · {{ sim_clock.current_date|default:"2026-12-23" }}</span>
+    <form method="post" action="{% url 'web-advance-clock' %}" style="display:inline;">
+      {% csrf_token %}
+      <button type="submit" class="sp-btn sp-btn-secondary sp-btn-sm"><i class="fa-solid fa-forward-step"></i> +1 Day</button>
+    </form>
+    <button type="button" class="sp-icon-btn" onclick="spToggleTheme()" title="Toggle Dark Mode">
+      <i class="fa-solid fa-moon"></i>
+    </button>
+    <div style="text-align:right; line-height:1.2;">
+      <div style="font-size:13px; font-weight:600;">{{ request.user.full_name|default:"User" }}</div>
+      <div style="font-size:11px; color:var(--text-muted); text-transform:capitalize;">{{ request.user.role|default:"owner" }}</div>
+    </div>
+    <a href="{% url 'web-logout' %}" class="sp-btn sp-btn-secondary sp-btn-sm"><i class="fa-solid fa-right-from-bracket"></i></a>
+  </div>
+</header>

@@ -221,7 +221,11 @@ class Round2SafetyAndIntegrationTests(TestCase):
         self.assertFalse(mock_post.called)
 
     # --- Idempotency ---
-    @override_settings(OUTBOUND_MODE="sandbox", ALLOWED_TEST_EMAILS=["allowed@example.com"])
+    @override_settings(
+        OUTBOUND_MODE="sandbox",
+        EMAIL_PROVIDER="simulated",
+        ALLOWED_TEST_EMAILS=["allowed@example.com"],
+    )
     def test_14_idempotent_duplicate_send_skipped(self):
         msg = self._approved_msg()
         r1 = CommunicationGuard.send_message(msg, actor=self.user_done)
