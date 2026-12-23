@@ -2,15 +2,22 @@ import csv
 import io
 import json
 
+from django.conf import settings as dj_settings
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
+from django.core.signing import BadSignature, SignatureExpired, TimestampSigner
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
+from django.utils.text import slugify
 from django.views.decorators.http import require_POST
+import uuid
 
-from apps.accounts.models import User, WorkspaceSettings
+from apps.accounts.models import User, Workspace, WorkspaceSettings
 from apps.agents.models import AgentExecution
 from apps.agents.services import LeadScoringAgent, SalesOrchestrator
 from apps.analytics.models import LearningRecommendation
@@ -44,26 +51,190 @@ def _ctx(request, active_nav, extra=None):
     return ctx
 
 
+_email_signer = TimestampSigner(salt="salespilot-email-verify")
+
+
+def _next_user_route(user):
+    if not user.email_verified:
+        return "web-verify-email"
+    if not user.workspace_id:
+        return "web-workspace-create"
+    if not user.onboarding_completed:
+        return "web-onboarding"
+    return "web-dashboard"
+
+
+def _make_verify_url(request, user):
+    token = _email_signer.sign(str(user.id))
+    return request.build_absolute_uri(reverse("web-verify-email-token", args=[token]))
+
+
 # ============================================================
-# AUTH
+# WELCOME, REGISTER, LOGIN, VERIFY, RESET, WORKSPACE
 # ============================================================
+def welcome_view(request):
+    if request.user.is_authenticated:
+        return redirect(_next_user_route(request.user))
+    return render(request, "auth/welcome.html")
+
+
+def register_view(request):
+    if request.user.is_authenticated:
+        return redirect(_next_user_route(request.user))
+    if request.method == "POST":
+        full_name = (request.POST.get("full_name") or "").strip()
+        email = (request.POST.get("email") or "").strip().lower()
+        company_name = (request.POST.get("company_name") or "").strip()
+        password = request.POST.get("password") or ""
+        confirm_password = request.POST.get("confirm_password") or ""
+        terms = request.POST.get("terms") == "on"
+
+        if not full_name or not email or not company_name or not password:
+            messages.error(request, "All required fields must be filled.")
+            return render(request, "auth/register.html", {"form_data": request.POST})
+        if not is_valid_email(email):
+            messages.error(request, "Please enter a valid work email address.")
+            return render(request, "auth/register.html", {"form_data": request.POST})
+        if password != confirm_password:
+            messages.error(request, "Passwords do not match.")
+            return render(request, "auth/register.html", {"form_data": request.POST})
+        if not terms:
+            messages.error(request, "Please accept the Terms and Conditions to continue.")
+            return render(request, "auth/register.html", {"form_data": request.POST})
+        if User.objects.filter(email__iexact=email).exists():
+            messages.error(request, "An account with this email already exists. Please sign in.")
+            return render(request, "auth/register.html", {"form_data": request.POST})
+        try:
+            validate_password(password)
+        except ValidationError as exc:
+            messages.error(request, " ".join(exc.messages))
+            return render(request, "auth/register.html", {"form_data": request.POST})
+
+        # Create isolated new user — NEVER attach to an existing workspace!
+        user = User.objects.create_user(
+            email=email,
+            password=password,
+            full_name=full_name,
+            company_name=company_name,
+            workspace=None,
+            role=User.Role.OWNER,
+            email_verified=False,
+            onboarding_completed=False,
+            onboarding_step=1,
+        )
+        login(request, user)
+        messages.success(request, "Account created! Please verify your email to continue.")
+        return redirect("web-verify-email")
+
+    return render(request, "auth/register.html", {"form_data": {}})
+
+
 def login_view(request):
     if request.user.is_authenticated:
-        return redirect("web-onboarding" if not request.user.onboarding_completed else "web-dashboard")
+        return redirect(_next_user_route(request.user))
     if request.method == "POST":
         email = (request.POST.get("email") or "").strip().lower()
         password = request.POST.get("password") or ""
+        remember_me = request.POST.get("remember_me") == "on"
         user = authenticate(request, email=email, password=password)
         if user:
             login(request, user)
-            return redirect("web-onboarding" if not user.onboarding_completed else "web-dashboard")
+            request.session.set_expiry(60 * 60 * 24 * 14 if remember_me else 0)
+            return redirect(_next_user_route(user))
         messages.error(request, "Invalid email or password.")
     return render(request, "auth/login.html")
 
 
+@login_required
+def verify_email_view(request):
+    if request.user.email_verified:
+        return redirect(_next_user_route(request.user))
+    verify_url = _make_verify_url(request, request.user)
+    if request.method == "POST":
+        messages.info(request, "A fresh verification link has been generated below (dev/sandbox mode).")
+    return render(request, "auth/verify_email.html", {
+        "dev_verify_url": verify_url if dj_settings.DEBUG else "",
+        "email": request.user.email,
+    })
+
+
+def verify_email_token_view(request, token):
+    try:
+        user_id = _email_signer.unsign(token, max_age=60 * 60 * 24)  # 24h TTL
+    except SignatureExpired:
+        messages.error(request, "Verification link expired. Please request a new one.")
+        return redirect("web-verify-email" if request.user.is_authenticated else "web-login")
+    except BadSignature:
+        messages.error(request, "Invalid verification token.")
+        return redirect("web-verify-email" if request.user.is_authenticated else "web-login")
+
+    user = User.objects.filter(pk=user_id).first()
+    if not user:
+        messages.error(request, "User account not found.")
+        return redirect("web-login")
+    user.email_verified = True
+    user.email_verified_at = timezone.now()
+    user.save(update_fields=["email_verified", "email_verified_at", "updated_at"])
+    login(request, user)
+    messages.success(request, "Email verified successfully! Now create your workspace.")
+    return redirect(_next_user_route(user))
+
+
+def forgot_password_view(request):
+    sent = False
+    if request.method == "POST":
+        email = (request.POST.get("email") or "").strip().lower()
+        if not is_valid_email(email):
+            messages.error(request, "Please enter a valid email address.")
+        else:
+            sent = True
+            messages.success(request, "If an account exists for that email, a password reset link has been queued.")
+    return render(request, "auth/forgot_password.html", {"sent": sent})
+
+
+@login_required
+def create_workspace_view(request):
+    if not request.user.email_verified:
+        return redirect("web-verify-email")
+    if request.user.workspace_id:
+        return redirect(_next_user_route(request.user))
+
+    if request.method == "POST":
+        ws_name = (request.POST.get("workspace_name") or "").strip()
+        company_name = (request.POST.get("company_name") or request.user.company_name or "").strip()
+        industry = (request.POST.get("industry") or "B2B Software").strip()
+        if not ws_name:
+            messages.error(request, "Workspace name is required.")
+            return render(request, "auth/workspace_create.html", {"default_company": company_name})
+
+        slug_base = slugify(ws_name) or "workspace"
+        slug = f"{slug_base}-{uuid.uuid4().hex[:6]}"
+        ws = Workspace.objects.create(name=ws_name, slug=slug, is_demo=False)
+        WorkspaceSettings.objects.create(workspace=ws)
+        get_or_create_clock(ws)
+        BusinessProfile.objects.create(
+            workspace=ws,
+            name=company_name or ws_name,
+            industry=industry,
+            description=f"{company_name or ws_name} workspace on SalesPilot AI.",
+            is_fictional=False,
+        )
+        request.user.workspace = ws
+        request.user.company_name = company_name
+        request.user.role = User.Role.OWNER
+        request.user.onboarding_step = 1
+        request.user.onboarding_data = {"business_name": company_name or ws_name, "industry": industry}
+        request.user.save()
+        log_audit(ws, "WORKSPACE_CREATED", "Workspace", f"{request.user.full_name} created isolated workspace '{ws.name}'.", actor=request.user)
+        messages.success(request, f"Workspace '{ws.name}' created! Let's complete your 7-step setup.")
+        return redirect("web-onboarding")
+
+    return render(request, "auth/workspace_create.html", {"default_company": request.user.company_name})
+
+
 def logout_view(request):
     logout(request)
-    return redirect("web-login")
+    return redirect("web-welcome")
 
 
 @login_required
@@ -79,6 +250,10 @@ def advance_clock_view(request):
 # ============================================================
 @login_required
 def dashboard_view(request):
+    if not request.user.email_verified:
+        return redirect("web-verify-email")
+    if not request.user.workspace_id:
+        return redirect("web-workspace-create")
     if not request.user.onboarding_completed:
         return redirect("web-onboarding")
     ws = request.user.workspace

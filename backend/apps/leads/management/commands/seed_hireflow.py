@@ -81,6 +81,7 @@ class Command(BaseCommand):
                 "is_superuser": True,
                 "onboarding_completed": True,
                 "onboarding_step": 7,
+                "email_verified": True,
             },
         )
         if created:
@@ -95,6 +96,7 @@ class Command(BaseCommand):
                 "workspace": ws,
                 "onboarding_completed": False,
                 "onboarding_step": 1,
+                "email_verified": True,
             },
         )
         if created:

@@ -2,10 +2,16 @@ from django.urls import path
 from apps.web import views
 
 urlpatterns = [
+    path("", views.welcome_view, name="web-welcome"),
+    path("register/", views.register_view, name="web-register"),
     path("login/", views.login_view, name="web-login"),
     path("logout/", views.logout_view, name="web-logout"),
+    path("verify-email/", views.verify_email_view, name="web-verify-email"),
+    path("verify-email/<str:token>/", views.verify_email_token_view, name="web-verify-email-token"),
+    path("forgot-password/", views.forgot_password_view, name="web-forgot-password"),
+    path("workspace/create/", views.create_workspace_view, name="web-workspace-create"),
     path("clock/advance/", views.advance_clock_view, name="web-advance-clock"),
-    path("", views.dashboard_view, name="web-dashboard"),
+    path("dashboard/", views.dashboard_view, name="web-dashboard"),
     path("onboarding/", views.onboarding_view, name="web-onboarding"),
     path("business/", views.business_view, name="web-business"),
     path("knowledge/", views.knowledge_view, name="web-knowledge"),

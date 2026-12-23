@@ -1,0 +1,37 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create Workspace — SalesPilot AI</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="{% static 'css/design-system.css' %}">
+  <link rel="stylesheet" href="{% static 'css/components.css' %}">
+  <link rel="stylesheet" href="{% static 'css/auth.css' %}">
+</head>
+<body>
+  <div class="sp-auth-bg">
+    <div class="sp-auth-card" style="max-width:480px;">
+      <h1 style="font-size:21px; font-weight:800; margin-bottom:4px;">Create your isolated workspace</h1>
+      <p style="font-size:13px; color:#64748b; margin-bottom:18px;">Your workspace keeps your leads, facts, agents, and audit logs strictly separate from other accounts.</p>
+      {% include "components/messages.html" %}
+      <form method="post">
+        {% csrf_token %}
+        <div class="sp-field"><label class="sp-label">Workspace Name</label><input class="sp-input" name="workspace_name" required placeholder="e.g. Acme Sales Team"></div>
+        <div class="sp-field"><label class="sp-label">Company Name</label><input class="sp-input" name="company_name" value="{{ default_company|default:'' }}" required placeholder="e.g. Acme Software"></div>
+        <div class="sp-field"><label class="sp-label">Industry</label>
+          <select class="sp-select" name="industry">
+            <option value="B2B Software">B2B Software / SaaS</option>
+            <option value="HR & Recruiting Software">HR &amp; Recruiting</option>
+            <option value="FinTech">FinTech</option>
+            <option value="Healthcare Tech">Healthcare Tech</option>
+            <option value="Consulting">Consulting &amp; Services</option>
+          </select>
+        </div>
+        <button class="sp-btn sp-btn-primary" style="width:100%; padding:10px;"><i class="fa-solid fa-rocket"></i> Create Workspace &amp; Start Setup</button>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,85 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create Account — SalesPilot AI</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="{% static 'css/design-system.css' %}">
+  <link rel="stylesheet" href="{% static 'css/components.css' %}">
+  <link rel="stylesheet" href="{% static 'css/auth.css' %}">
+</head>
+<body>
+  <div class="sa-split">
+    <div class="sa-split-left">
+      <div class="sa-brand" style="color:#fff;"><div class="sp-brand-mark">S</div><span>SalesPilot AI</span></div>
+      <div>
+        <h2 style="font-size:32px; font-weight:800; line-height:1.15; margin-bottom:14px;">Launch your private AI sales workspace in minutes.</h2>
+        <p style="color:#cbd5e1; font-size:14px; line-height:1.6;">Create an account, verify your email, spin up an isolated workspace, and complete the 7-step guided setup with full Rule 9 sandbox protection.</p>
+      </div>
+      <div style="font-size:12px; color:#94a3b8;">HTML5 · CSS3 · Vanilla JS · Django · MySQL · Rule 9 Safe</div>
+    </div>
+
+    <div class="sa-split-right">
+      <div class="sa-form-card">
+        <h1 style="font-size:22px; font-weight:800; margin-bottom:4px;">Create your account</h1>
+        <p style="font-size:13px; color:var(--text-muted); margin-bottom:20px;">Start with your own isolated SalesPilot AI workspace.</p>
+        {% include "components/messages.html" %}
+        <form method="post" id="regForm">
+          {% csrf_token %}
+          <div class="sp-field"><label class="sp-label">Full Name</label><input class="sp-input" name="full_name" value="{{ form_data.full_name|default:'' }}" required placeholder="Abdul Razak"></div>
+          <div class="sp-field"><label class="sp-label">Work Email</label><input class="sp-input" type="email" name="email" value="{{ form_data.email|default:'' }}" required placeholder="you@company.com"></div>
+          <div class="sp-field"><label class="sp-label">Company Name</label><input class="sp-input" name="company_name" value="{{ form_data.company_name|default:'' }}" required placeholder="Acme Software"></div>
+          <div class="sp-field">
+            <label class="sp-label">Password</label>
+            <div class="sa-pw-wrap">
+              <input class="sp-input" type="password" id="regPw" name="password" required oninput="checkStrength(this.value)" placeholder="Create a strong password">
+              <button type="button" class="sa-pw-toggle" onclick="togglePw('regPw', this)"><i class="fa-regular fa-eye"></i></button>
+            </div>
+            <div class="sa-strength-bar"><div id="pwBar" class="sa-strength-fill"></div></div>
+            <div id="pwText" style="font-size:11px; color:var(--text-muted); margin-top:3px;"></div>
+          </div>
+          <div class="sp-field">
+            <label class="sp-label">Confirm Password</label>
+            <input class="sp-input" type="password" id="regPw2" name="confirm_password" required placeholder="Repeat password">
+          </div>
+          <div class="sp-field" style="display:flex; align-items:center; gap:8px; font-size:12px;">
+            <input type="checkbox" name="terms" id="terms" required>
+            <label for="terms">I agree to the Terms &amp; Conditions and Sandbox Safety Policy.</label>
+          </div>
+          <button type="submit" class="sp-btn sp-btn-primary" style="width:100%; padding:10px;">
+            <i class="fa-solid fa-user-plus"></i> Create Account
+          </button>
+        </form>
+        <p style="font-size:13px; text-align:center; margin-top:16px; color:var(--text-muted);">
+          Already have an account? <a href="{% url 'web-login' %}" style="color:var(--primary); font-weight:600;">Sign in</a>
+        </p>
+      </div>
+    </div>
+  </div>
+  <script>
+    function togglePw(id, btn) {
+      const inp = document.getElementById(id);
+      const isPw = inp.type === "password";
+      inp.type = isPw ? "text" : "password";
+      btn.innerHTML = isPw ? '<i class="fa-regular fa-eye-slash"></i>' : '<i class="fa-regular fa-eye"></i>';
+    }
+    function checkStrength(v) {
+      let score = 0;
+      if (v.length >= 8) score++;
+      if (/[A-Z]/.test(v)) score++;
+      if (/[0-9]/.test(v)) score++;
+      if (/[^A-Za-z0-9]/.test(v)) score++;
+      const colors = ["#ef4444", "#f59e0b", "#2563eb", "#16a34a"];
+      const labels = ["Weak", "Fair", "Good", "Strong"];
+      const bar = document.getElementById("pwBar");
+      const txt = document.getElementById("pwText");
+      bar.style.width = (score * 25) + "%";
+      bar.style.background = colors[Math.max(0, score - 1)];
+      txt.textContent = v ? "Password strength: " + labels[Math.max(0, score - 1)] : "";
+    }
+  </script>
+  <script src="{% static 'js/app.js' %}"></script>
+</body>
+</html>

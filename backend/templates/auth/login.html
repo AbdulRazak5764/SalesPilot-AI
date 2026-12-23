@@ -7,40 +7,55 @@
   <title>Sign In — SalesPilot AI</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <link rel="stylesheet" href="{% static 'css/design-system.css' %}">
-  <link rel="stylesheet" href="{% static 'css/layout.css' %}">
   <link rel="stylesheet" href="{% static 'css/components.css' %}">
+  <link rel="stylesheet" href="{% static 'css/auth.css' %}">
 </head>
 <body>
-  <div class="sp-auth-bg">
-    <div class="sp-auth-card">
-      <div style="display:flex; align-items:center; gap:12px; margin-bottom:22px;">
-        <div class="sp-brand-mark" style="width:42px; height:42px; font-size:18px;">S</div>
-        <div>
-          <h1 style="font-size:20px; font-weight:800;">SalesPilot AI</h1>
-          <p style="font-size:12px; color:#64748b;">Enterprise AI Sales Automation Platform</p>
-        </div>
+  <div class="sa-split">
+    <div class="sa-split-left">
+      <div class="sa-brand" style="color:#fff;"><div class="sp-brand-mark">S</div><span>SalesPilot AI</span></div>
+      <div>
+        <h2 style="font-size:32px; font-weight:800; line-height:1.15; margin-bottom:14px;">Welcome back to your AI sales command center.</h2>
+        <p style="color:#cbd5e1; font-size:14px; line-height:1.6;">Sign in to review approvals, monitor AI agents, run real web research, and safely test Email &amp; WhatsApp sandbox outreach.</p>
       </div>
-      {% include "components/messages.html" %}
-      <form method="post">
-        {% csrf_token %}
-        <div class="sp-field">
-          <label class="sp-label">Work Email</label>
-          <input class="sp-input" type="email" name="email" value="owner@hireflow.example" required>
+      <div style="font-size:12px; color:#94a3b8;"><i class="fa-solid fa-shield-halved" style="color:#4ade80;"></i> Protected by Rule 9 Recipient Safety Guard</div>
+    </div>
+
+    <div class="sa-split-right">
+      <div class="sa-form-card">
+        <h1 style="font-size:22px; font-weight:800; margin-bottom:4px;">Sign in</h1>
+        <p style="font-size:13px; color:var(--text-muted); margin-bottom:20px;">Enter your work email and password to continue.</p>
+        {% include "components/messages.html" %}
+        <form method="post">
+          {% csrf_token %}
+          <div class="sp-field"><label class="sp-label">Email Address</label><input class="sp-input" type="email" name="email" required placeholder="you@company.com"></div>
+          <div class="sp-field">
+            <label class="sp-label" style="display:flex; justify-content:space-between;">
+              <span>Password</span>
+              <a href="{% url 'web-forgot-password' %}" style="color:var(--primary); font-weight:500;">Forgot password?</a>
+            </label>
+            <div class="sa-pw-wrap">
+              <input class="sp-input" type="password" id="loginPw" name="password" required>
+              <button type="button" class="sa-pw-toggle" onclick="const i=document.getElementById('loginPw'); i.type=i.type==='password'?'text':'password';"><i class="fa-regular fa-eye"></i></button>
+            </div>
+          </div>
+          <div class="sp-field" style="display:flex; align-items:center; gap:8px; font-size:12px;">
+            <input type="checkbox" name="remember_me" id="remember_me">
+            <label for="remember_me">Remember me for 14 days</label>
+          </div>
+          <button type="submit" class="sp-btn sp-btn-primary" style="width:100%; padding:10px;"><i class="fa-solid fa-lock"></i> Sign In</button>
+        </form>
+        <p style="font-size:13px; text-align:center; margin-top:16px; color:var(--text-muted);">
+          New to SalesPilot AI? <a href="{% url 'web-register' %}" style="color:var(--primary); font-weight:600;">Create Free Account</a>
+        </p>
+        <div style="margin-top:16px; padding:11px; background:var(--card-subtle); border:1px solid var(--border); border-radius:8px; font-size:11px; color:var(--text-muted);">
+          <strong style="color:var(--text);">Existing Demo Accounts:</strong><br>
+          Owner: <code>owner@hireflow.example</code> / <code>SalesPilot123!</code><br>
+          Rep (Onboarding): <code>rep@hireflow.example</code> / <code>SalesPilot123!</code>
         </div>
-        <div class="sp-field">
-          <label class="sp-label">Password</label>
-          <input class="sp-input" type="password" name="password" value="SalesPilot123!" required>
-        </div>
-        <button type="submit" class="sp-btn sp-btn-primary" style="width:100%; padding:10px;">
-          <i class="fa-solid fa-lock"></i> Sign In
-        </button>
-      </form>
-      <div style="margin-top:16px; padding:12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; font-size:12px; color:#475569;">
-        <div style="font-weight:700; color:#0f172a; margin-bottom:4px;"><i class="fa-solid fa-shield-halved" style="color:#16a34a;"></i> Demo Credentials (Sandbox Mode)</div>
-        <div>Owner: <code>owner@hireflow.example</code> / <code>SalesPilot123!</code></div>
-        <div>New Rep (Onboarding): <code>rep@hireflow.example</code> / <code>SalesPilot123!</code></div>
       </div>
     </div>
   </div>
+  <script src="{% static 'js/app.js' %}"></script>
 </body>
 </html>

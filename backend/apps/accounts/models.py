@@ -69,6 +69,9 @@ class User(AbstractBaseUser, PermissionsMixin):
     role = models.CharField(max_length=20, choices=Role.choices, default=Role.REP)
     is_active = models.BooleanField(default=True)
     is_staff = models.BooleanField(default=False)
+    company_name = models.CharField(max_length=150, blank=True, default="")
+    email_verified = models.BooleanField(default=False)
+    email_verified_at = models.DateTimeField(null=True, blank=True)
     # Round 2: Persistent per-user first-time onboarding state
     onboarding_completed = models.BooleanField(default=False)
     onboarding_step = models.PositiveIntegerField(default=1)

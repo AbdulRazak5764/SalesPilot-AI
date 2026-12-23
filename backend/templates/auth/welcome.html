@@ -1,0 +1,69 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SalesPilot AI — Enterprise AI Sales Automation Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="{% static 'css/design-system.css' %}">
+  <link rel="stylesheet" href="{% static 'css/components.css' %}">
+  <link rel="stylesheet" href="{% static 'css/auth.css' %}">
+</head>
+<body>
+  <nav class="sa-nav">
+    <div class="sa-brand">
+      <div class="sp-brand-mark">S</div>
+      <span>SalesPilot AI</span>
+    </div>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <button type="button" class="sp-icon-btn" onclick="spToggleTheme()" title="Toggle theme"><i class="fa-solid fa-moon"></i></button>
+      <a href="{% url 'web-login' %}" class="sp-btn sp-btn-secondary sp-btn-sm">Sign In</a>
+      <a href="{% url 'web-register' %}" class="sp-btn sp-btn-primary sp-btn-sm">Create Free Account</a>
+    </div>
+  </nav>
+
+  <section class="sa-hero">
+    <div>
+      <div class="sa-eyebrow"><i class="fa-solid fa-shield-halved"></i> Safety-First AI Go-To-Market Platform</div>
+      <h1>Your Autonomous AI Sales Team — <span style="color:var(--primary);">Always Under Human Control.</span></h1>
+      <p>From real web research and ICP qualification to personalized Email &amp; WhatsApp sandbox outreach, human approvals, and meeting booking — every action is explainable, isolated per workspace, and protected by 9 code-enforced safety rules.</p>
+      <div style="display:flex; gap:12px; flex-wrap:wrap;">
+        <a href="{% url 'web-register' %}" class="sp-btn sp-btn-primary" style="padding:12px 22px; font-size:14px;"><i class="fa-solid fa-user-plus"></i> Create Free Account</a>
+        <a href="{% url 'web-login' %}" class="sp-btn sp-btn-secondary" style="padding:12px 22px; font-size:14px;"><i class="fa-solid fa-right-to-bracket"></i> Sign In</a>
+      </div>
+    </div>
+    <div class="sa-hero-card">
+      <div style="font-size:11px; text-transform:uppercase; letter-spacing:0.08em; color:#a5b4fc; margin-bottom:10px;">Account Onboarding Journey</div>
+      <div style="display:flex; flex-direction:column; gap:12px; font-size:13px;">
+        <div><i class="fa-solid fa-circle-check" style="color:#4ade80; margin-right:8px;"></i> 1. Create your account &amp; verify email</div>
+        <div><i class="fa-solid fa-circle-check" style="color:#4ade80; margin-right:8px;"></i> 2. Launch your isolated private workspace</div>
+        <div><i class="fa-solid fa-circle-check" style="color:#4ade80; margin-right:8px;"></i> 3. Complete the 7-step setup wizard</div>
+        <div><i class="fa-solid fa-circle-check" style="color:#4ade80; margin-right:8px;"></i> 4. Research real companies with prompt-injection defense</div>
+        <div><i class="fa-solid fa-circle-check" style="color:#4ade80; margin-right:8px;"></i> 5. Approve &amp; send safely via Mailtrap &amp; Twilio sandboxes</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sa-feature-grid">
+    <div class="sa-feature-card">
+      <div class="sa-feature-icon"><i class="fa-solid fa-robot"></i></div>
+      <h3 style="font-size:15px; font-weight:700; margin-bottom:6px;">Multi-Agent GTM Engine</h3>
+      <p style="font-size:13px; color:var(--text-muted);">Market research, deterministic 0–100 lead scoring, outreach personalization, reply intelligence, and closed-loop learning.</p>
+    </div>
+    <div class="sa-feature-card">
+      <div class="sa-feature-icon"><i class="fa-solid fa-lock"></i></div>
+      <h3 style="font-size:15px; font-weight:700; margin-bottom:6px;">Rule 9 Sandbox Safety</h3>
+      <p style="font-size:13px; color:var(--text-muted);">Strict backend test-recipient allowlists, approval-first workflows, Do Not Contact checks, and complete audit logging.</p>
+    </div>
+    <div class="sa-feature-card">
+      <div class="sa-feature-icon"><i class="fa-solid fa-building-shield"></i></div>
+      <h3 style="font-size:15px; font-weight:700; margin-bottom:6px;">Isolated Workspaces</h3>
+      <p style="font-size:13px; color:var(--text-muted);">Every registered account gets its own isolated MySQL workspace — zero cross-tenant data leakage or unintended access.</p>
+    </div>
+  </section>
+  <script src="{% static 'js/app.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verify Email — SalesPilot AI</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="{% static 'css/design-system.css' %}">
+  <link rel="stylesheet" href="{% static 'css/components.css' %}">
+  <link rel="stylesheet" href="{% static 'css/auth.css' %}">
+</head>
+<body>
+  <div class="sp-auth-bg">
+    <div class="sp-auth-card" style="max-width:480px;">
+      <div style="text-align:center; margin-bottom:18px;">
+        <div class="sp-brand-mark" style="margin:0 auto 12px; width:46px; height:46px; font-size:18px;"><i class="fa-solid fa-envelope-circle-check"></i></div>
+        <h1 style="font-size:21px; font-weight:800;">Verify your email</h1>
+        <p style="font-size:13px; color:#64748b; margin-top:4px;">We created a signed verification link for <strong>{{ email }}</strong> (expires in 24 hours).</p>
+      </div>
+      {% include "components/messages.html" %}
+      {% if dev_verify_url %}
+        <div class="sp-alert sp-alert-warning" style="font-size:12px;">
+          <strong>Development / Sandbox Mode:</strong> Click below to verify immediately without waiting for external inbox delivery.
+          <div style="margin-top:8px;">
+            <a href="{{ dev_verify_url }}" class="sp-btn sp-btn-success sp-btn-sm"><i class="fa-solid fa-check"></i> Verify Email Now</a>
+          </div>
+        </div>
+      {% endif %}
+      <form method="post" style="margin-top:12px;">
+        {% csrf_token %}
+        <button class="sp-btn sp-btn-secondary" style="width:100%;">Resend Verification Link</button>
+      </form>
+      <div style="text-align:center; margin-top:14px;"><a href="{% url 'web-logout' %}" style="font-size:12px; color:#64748b;">Sign out</a></div>
+    </div>
+  </div>
+</body>
+</html>
