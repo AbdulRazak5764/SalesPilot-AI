@@ -77,6 +77,7 @@ All Round 1 tests (**20/20**) and Round 2 tests (**18/18**) run offline with moc
 | Approved test phone | `TwilioWhatsAppSandboxProvider` | **API Accepted (`queued`)** | Accepted by Twilio API using `TWILIO_CONTENT_SID` (SID: `MM5bf4f430735b0d7b0fa910fa3a157e91`). *Status `queued` confirms API acceptance, not handset delivery.* |
 | Unauthorized phone | `RecipientSafetyGuard` (Rule 9) | **Blocked (`blocked_rule_9`)** | `+919999999999` rejected before HTTP request. |
 | Automated test suite | Django TestCase | **59 / 59 Passed** | 20 Round 1 safety + 18 Round 2 integrations/Rule 9 + 7 auth/UI + 14 review regression tests (`0 failed, 0 errors`). |
+| Live LLM verification | `gemini:gemini-3.5-flash-lite` | **`is_live_llm=True`** | Structured JSON `{'ok': True}` parsed from `steps[]`, **measured** `19` input / `9` output (`28` total tokens), **`$0.000006`** est. cost, `7,705 ms`. |
 | Live web research | Tavily (`WEB_SEARCH_PROVIDER=tavily`) | **5 sources returned** | Real public URLs fetched for `Stripe` with prompt-injection sanitization active. |
 
 ---
@@ -86,7 +87,7 @@ All Round 1 tests (**20/20**) and Round 2 tests (**18/18**) run offline with moc
 - **Lead Discovery vs. Web Research:** `LeadDiscoveryAgent` seeds a curated fictional candidate pool for repeatable demo intake; **real web research** (Tavily / SerpAPI / DuckDuckGo) runs live on any company manually added in `/research/`.
 - **Guided Journey Scope:** `/guided-workflow/` displays **workspace-level counts** per stage rather than tracking one single named account end-to-end.
 - **Fallback Reply Classifier:** When the LLM is unavailable, reply classification uses keyword/regex rules; phrasing like `"Stop. Never message me again"` currently falls back to `unclear` (still pausing the sequence safely).
-- **Live LLM Status (Honest Verification):** `gemini-4-hydrogen` returned `HTTP 503`, `gemini-3.8-flash` returned `HTTP 503` / `Timeout after 20s`, and `gpt-4o-mini` returned `HTTP 429 (no credits remaining)`. Bounded retries and `deterministic-fallback` worked as designed without crashing, **but live LLM output (`is_live_llm=True`) has NOT been achieved yet and fallback output is NOT represented as AI output.**
+- **Other LLM Models Tried:** `gemini-4-hydrogen` and `gemini-3.8-flash` returned `HTTP 503` (high demand); `openai:gpt-4o-mini` returned `HTTP 429 (no credits remaining)`. Switching default to **`gemini-3.5-flash-lite`** achieved live structured JSON output (`is_live_llm=True`).
 - **Phone, CRM & Meeting Booking:** Remain simulated stand-ins while Email (Mailtrap SMTP) and WhatsApp (Twilio Sandbox) use real provider sandboxes.
 - **Twilio `queued` Status:** Confirms API acceptance by Twilio, not final handset delivery receipt.
 - **No Inbound Webhooks:** Replies currently enter through the UI / simulator rather than public email/WhatsApp webhook endpoints.
