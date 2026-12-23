@@ -19,6 +19,9 @@ class AgentExecution(models.Model):
     output_reference = models.JSONField(default=dict, blank=True)
     error_message = models.TextField(blank=True, default="")
     tokens_estimated = models.PositiveIntegerField(default=0)
+    input_tokens = models.PositiveIntegerField(default=0)
+    output_tokens = models.PositiveIntegerField(default=0)
+    cost_usd = models.DecimalField(max_digits=10, decimal_places=6, default=0)
     duration_ms = models.PositiveIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
 

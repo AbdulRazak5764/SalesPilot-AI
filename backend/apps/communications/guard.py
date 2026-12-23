@@ -18,8 +18,17 @@ import re
 from dataclasses import dataclass, field
 from typing import Iterable
 
+from django.conf import settings as django_settings
 from django.db import transaction
 from django.utils import timezone
+
+
+def _is_simulated_email_provider() -> bool:
+    return (getattr(django_settings, "EMAIL_PROVIDER", "simulated") or "simulated").lower() != "mailtrap"
+
+
+def _is_simulated_wa_provider() -> bool:
+    return (getattr(django_settings, "WHATSAPP_PROVIDER", "simulated") or "simulated").lower() != "twilio"
 
 from apps.accounts.models import WorkspaceSettings
 from apps.audit.models import AuditLog
@@ -28,6 +37,7 @@ from apps.business.models import KnowledgeFact
 from apps.campaigns.models import Approval, Campaign, Message
 from apps.communications.models import CommunicationEvent
 from apps.communications.providers import get_providers
+from apps.communications.recipient_guard import RecipientSafetyGuard
 from apps.leads.models import Company, Contact, SuppressionRecord
 from apps.simulation.services import get_or_create_clock
 
@@ -134,6 +144,31 @@ class CommunicationGuard:
                     actor=actor,
                 )
         passed.append("linkedin_manual_policy")
+
+        # Round 2 Onboarding Gate: Outbound disabled until user finishes setup
+        if actor is not None and hasattr(actor, "onboarding_completed") and not actor.onboarding_completed:
+            return cls._block(
+                message,
+                "ONBOARDING_INCOMPLETE",
+                "Blocked: Complete first-time onboarding setup before any outbound communication is enabled.",
+                actor=actor,
+            )
+        passed.append("onboarding_gate")
+
+        # Round 2 RULE 9: Strict Sandbox Mode & Test-Recipient Allowlist
+        mode_check = RecipientSafetyGuard.assert_sandbox_mode()
+        if not mode_check.allowed:
+            return cls._block(message, mode_check.rule, mode_check.reason, actor=actor)
+        if message.channel in (Message.Channel.EMAIL, Message.Channel.WHATSAPP):
+            target = message.contact.email if message.channel == Message.Channel.EMAIL else message.contact.phone
+            allow_sim = (
+                (message.channel == Message.Channel.EMAIL and getattr(settings_obj, "simulation_only", True) and _is_simulated_email_provider())
+                or (message.channel == Message.Channel.WHATSAPP and getattr(settings_obj, "simulation_only", True) and _is_simulated_wa_provider())
+            )
+            rec_check = RecipientSafetyGuard.check_recipient(message.channel, target, allow_simulated_only=allow_sim)
+            if not rec_check.allowed:
+                return cls._block(message, rec_check.rule, rec_check.reason, actor=actor)
+        passed.append("rule_9_recipient_allowlist")
 
         # Rule 5: Do Not Contact (Suppression check)
         supp = cls.is_suppressed(workspace, email=contact.email, domain=company.domain)
@@ -319,6 +354,16 @@ class CommunicationGuard:
             Contact.objects.select_for_update().get(pk=message.contact_id)
             message.refresh_from_db()
 
+            # Idempotency check FIRST — never re-send or overwrite an already-sent message!
+            idem_key = message.idempotency_key or f"msg-{message.id}-v{message.current_version}"
+            if message.status in (Message.Status.SENT, Message.Status.MANUAL_COMPLETED) and message.provider_message_id:
+                return GuardResult(
+                    allowed=True,
+                    rule="IDEMPOTENT_DUPLICATE_SKIPPED",
+                    reason=f"Already sent (provider ID: {message.provider_message_id}). Duplicate delivery prevented.",
+                    checks_passed=["idempotency"],
+                )
+
             check = cls.check_message_rules(
                 message,
                 is_automated_attempt=is_automated_attempt,
@@ -337,9 +382,19 @@ class CommunicationGuard:
                     subject=message.subject,
                     body=message.body,
                     message_id=str(message.id),
+                    idempotency_key=idem_key,
                 )
-                event_type = CommunicationEvent.EventType.SENT
-                new_status = Message.Status.SENT
+                event_type = CommunicationEvent.EventType.SENT if result.success else CommunicationEvent.EventType.BLOCKED
+                new_status = Message.Status.SENT if result.success else Message.Status.BLOCKED
+            elif message.channel == Message.Channel.WHATSAPP:
+                result = providers["whatsapp"].send_whatsapp(
+                    to_phone=message.contact.phone or "",
+                    body=message.body,
+                    message_id=str(message.id),
+                    idempotency_key=idem_key,
+                )
+                event_type = CommunicationEvent.EventType.SENT if result.success else CommunicationEvent.EventType.BLOCKED
+                new_status = Message.Status.SENT if result.success else Message.Status.BLOCKED
             elif message.channel in (Message.Channel.LINKEDIN_CONNECT, Message.Channel.LINKEDIN_DM):
                 result = providers["linkedin"].create_manual_task(
                     linkedin_url=message.contact.linkedin_url,
@@ -361,11 +416,18 @@ class CommunicationGuard:
                 return cls._block(message, "INVALID_CHANNEL", f"Unsupported channel: {message.channel}", actor=actor)
 
             message.status = new_status
-            message.sent_at = timezone.now()
-            message.sent_simulated_date = clock.current_date
-            message.blocked_reason = ""
+            message.sent_at = timezone.now() if result.success else None
+            message.sent_simulated_date = clock.current_date if result.success else None
+            message.blocked_reason = "" if result.success else result.detail
             message.outcome = result.status
-            message.save(update_fields=["status", "sent_at", "sent_simulated_date", "blocked_reason", "outcome", "updated_at"])
+            message.idempotency_key = idem_key
+            message.provider_name = result.provider_name
+            message.provider_message_id = result.external_id
+            message.delivery_status = result.status
+            message.save(update_fields=[
+                "status", "sent_at", "sent_simulated_date", "blocked_reason", "outcome",
+                "idempotency_key", "provider_name", "provider_message_id", "delivery_status", "updated_at",
+            ])
 
             event = CommunicationEvent.objects.create(
                 workspace=message.workspace,
@@ -375,7 +437,7 @@ class CommunicationGuard:
                 contact=message.contact,
                 channel=message.channel,
                 event_type=event_type,
-                counts_as_touch=True,
+                counts_as_touch=bool(result.success),
                 simulated_date=clock.current_date,
                 message_idea=message.message_idea,
                 pain_point=message.pain_point,
@@ -399,8 +461,8 @@ class CommunicationGuard:
                 metadata={"event_id": str(event.id), "provider": result.provider_name},
             )
             return GuardResult(
-                allowed=True,
-                rule="OK",
+                allowed=bool(result.success),
+                rule="OK" if result.success else (result.raw or {}).get("rule", result.status.upper()),
                 reason=result.detail,
                 checks_passed=check.checks_passed,
                 event=event,

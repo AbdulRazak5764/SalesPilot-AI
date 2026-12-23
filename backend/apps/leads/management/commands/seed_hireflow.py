@@ -79,6 +79,8 @@ class Command(BaseCommand):
                 "workspace": ws,
                 "is_staff": True,
                 "is_superuser": True,
+                "onboarding_completed": True,
+                "onboarding_step": 7,
             },
         )
         if created:
@@ -91,6 +93,8 @@ class Command(BaseCommand):
                 "full_name": "Maya Chen",
                 "role": User.Role.REP,
                 "workspace": ws,
+                "onboarding_completed": False,
+                "onboarding_step": 1,
             },
         )
         if created:

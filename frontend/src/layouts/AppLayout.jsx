@@ -13,6 +13,8 @@ const NAV_GROUPS = [
     label: "Overview",
     items: [
       { to: "/", label: "Executive Dashboard", icon: Activity, end: true },
+      { to: "/onboarding", label: "Setup Wizard", icon: CheckSquare },
+      { to: "/guided-workflow", label: "Guided Journey", icon: Sparkles },
       { to: "/agents", label: "AI Agent Centre", icon: Bot },
       { to: "/simulation", label: "Simulation Control", icon: Clock },
     ],
@@ -30,6 +32,7 @@ const NAV_GROUPS = [
     label: "Leads & Campaigns",
     items: [
       { to: "/discovery", label: "Lead Discovery", icon: Search },
+      { to: "/research", label: "Web Research", icon: Sparkles },
       { to: "/leads", label: "Lead Management", icon: Users },
       { to: "/campaigns", label: "Campaigns", icon: Layers },
       { to: "/approvals", label: "Approval Queue", icon: CheckSquare },
@@ -56,6 +59,7 @@ const NAV_GROUPS = [
   {
     label: "Governance",
     items: [
+      { to: "/integrations", label: "Integrations (Rule 9)", icon: Zap },
       { to: "/suppression", label: "Do Not Contact", icon: ShieldBan },
       { to: "/audit", label: "Audit Logs", icon: FileCheck2 },
       { to: "/team", label: "Team", icon: Users },

@@ -157,3 +157,27 @@ class SuppressionRecord(models.Model):
     def __str__(self):
         target = self.email or self.domain or self.company_name
         return f"DNC[{self.reason}]: {target}"
+
+
+class CompanyResearch(models.Model):
+    """Stores real web research results with source attribution & prompt-injection flags."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    workspace = models.ForeignKey(Workspace, on_delete=models.CASCADE, related_name="company_researches")
+    company = models.ForeignKey(Company, on_delete=models.CASCADE, related_name="research_records")
+    query = models.CharField(max_length=255)
+    provider = models.CharField(max_length=40, default="duckduckgo")
+    summary = models.TextField(blank=True, default="unknown")
+    sources = models.JSONField(default=list, blank=True)  # [{title, url, snippet}]
+    extracted_facts = models.JSONField(default=dict, blank=True)
+    prompt_injection_detected = models.BooleanField(default=False)
+    injection_notes = models.TextField(blank=True, default="")
+    llm_model_used = models.CharField(max_length=80, blank=True, default="")
+    researched_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-researched_at"]
+
+    def __str__(self):
+        return f"Research({self.company.name} via {self.provider})"

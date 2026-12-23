@@ -169,3 +169,41 @@ GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-4-hydrogen")
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
 OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
+LLM_TIMEOUT_SECONDS = int(os.getenv("LLM_TIMEOUT_SECONDS", "20"))
+LLM_MAX_RETRIES = int(os.getenv("LLM_MAX_RETRIES", "2"))
+
+# Round 2 — RULE 9: Strict Sandbox Outbound Mode & Test-Recipient Allowlist
+# Production mode is intentionally disallowed in code (fail-closed).
+OUTBOUND_MODE = os.getenv("OUTBOUND_MODE", "sandbox").strip().lower()
+ALLOWED_TEST_EMAILS = [
+    e.strip().lower()
+    for e in os.getenv("ALLOWED_TEST_EMAILS", "").split(",")
+    if e.strip()
+]
+ALLOWED_TEST_PHONE_NUMBERS = [
+    p.strip()
+    for p in os.getenv("ALLOWED_TEST_PHONE_NUMBERS", "").split(",")
+    if p.strip()
+]
+
+# Real Web Research Provider (tavily, serpapi, or duckduckgo)
+WEB_SEARCH_PROVIDER = os.getenv("WEB_SEARCH_PROVIDER", "duckduckgo").strip().lower()
+TAVILY_API_KEY = os.getenv("TAVILY_API_KEY", "")
+SERPAPI_API_KEY = os.getenv("SERPAPI_API_KEY", "")
+WEB_RESEARCH_TIMEOUT_SECONDS = int(os.getenv("WEB_RESEARCH_TIMEOUT_SECONDS", "12"))
+
+# Real Email Sandbox — Mailtrap Email Sandbox API
+EMAIL_PROVIDER = os.getenv("EMAIL_PROVIDER", "simulated").strip().lower()
+MAILTRAP_API_TOKEN = os.getenv("MAILTRAP_API_TOKEN", "")
+MAILTRAP_INBOX_ID = os.getenv("MAILTRAP_INBOX_ID", "")
+MAILTRAP_SENDER_EMAIL = os.getenv("MAILTRAP_SENDER_EMAIL", "sandbox@hireflow.example")
+MAILTRAP_SENDER_NAME = os.getenv("MAILTRAP_SENDER_NAME", "SalesPilot AI Sandbox")
+
+# Real WhatsApp Sandbox — Twilio WhatsApp Sandbox
+WHATSAPP_PROVIDER = os.getenv("WHATSAPP_PROVIDER", "simulated").strip().lower()
+TWILIO_ACCOUNT_SID = os.getenv("TWILIO_ACCOUNT_SID", "")
+TWILIO_AUTH_TOKEN = os.getenv("TWILIO_AUTH_TOKEN", "")
+TWILIO_WHATSAPP_FROM = os.getenv("TWILIO_WHATSAPP_FROM", "whatsapp:+14155238886")
+
+PROVIDER_TIMEOUT_SECONDS = int(os.getenv("PROVIDER_TIMEOUT_SECONDS", "15"))
+PROVIDER_MAX_RETRIES = int(os.getenv("PROVIDER_MAX_RETRIES", "2"))

@@ -7,8 +7,9 @@ from rest_framework.routers import DefaultRouter
 from django.urls import include, path
 
 from apps.audit.services import log_audit
-from apps.leads.models import BuyingSignal, Company, Contact, Lead, LeadScore, SuppressionRecord
+from apps.leads.models import BuyingSignal, Company, CompanyResearch, Contact, Lead, LeadScore, SuppressionRecord
 from apps.leads.services import ingest_lead, score_lead
+from apps.leads.web_research import run_company_web_research
 
 
 class BuyingSignalSerializer(serializers.ModelSerializer):
@@ -182,11 +183,77 @@ class ContactsListView(views.APIView):
         return Response(ContactSerializer(contacts, many=True).data)
 
 
+class CompanyResearchSerializer(serializers.ModelSerializer):
+    company_name = serializers.CharField(source="company.name", read_only=True)
+    domain = serializers.CharField(source="company.domain", read_only=True)
+
+    class Meta:
+        model = CompanyResearch
+        fields = [
+            "id", "company", "company_name", "domain", "query", "provider",
+            "summary", "sources", "extracted_facts", "prompt_injection_detected",
+            "injection_notes", "llm_model_used", "researched_at",
+        ]
+
+
+class LeadResearchView(views.APIView):
+    """GET all web research records; POST runs real web research for a company/lead."""
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        items = CompanyResearch.objects.filter(workspace=request.user.workspace).select_related("company")[:50]
+        return Response(CompanyResearchSerializer(items, many=True).data)
+
+    def post(self, request):
+        lead_id = request.data.get("lead_id")
+        company_name = (request.data.get("company_name") or "").strip()
+        domain = (request.data.get("domain") or "").strip()
+        if lead_id:
+            lead = Lead.objects.filter(workspace=request.user.workspace, pk=lead_id).select_related("company").first()
+            if not lead:
+                return Response({"detail": "Lead not found."}, status=404)
+            company = lead.company
+        elif company_name:
+            norm_domain = domain.lower() or f"{company_name.lower().replace(' ', '')}.example"
+            company, _ = Company.objects.get_or_create(
+                workspace=request.user.workspace,
+                domain=norm_domain,
+                defaults={"name": company_name, "is_fictional": False},
+            )
+        else:
+            return Response({"detail": "Provide lead_id or company_name."}, status=400)
+
+        result = run_company_web_research(company.name, company.domain)
+        rec = CompanyResearch.objects.create(
+            workspace=request.user.workspace,
+            company=company,
+            query=result.query,
+            provider=result.provider,
+            summary=result.summary,
+            sources=result.sources,
+            extracted_facts=result.extracted_facts,
+            prompt_injection_detected=result.prompt_injection_detected,
+            injection_notes=result.injection_notes,
+            llm_model_used=result.llm_model_used,
+        )
+        log_audit(
+            request.user.workspace,
+            "WEB_RESEARCH_COMPLETED",
+            "CompanyResearch",
+            f"Researched '{company.name}' via {result.provider} ({len(result.sources)} source(s); injection_detected={result.prompt_injection_detected}).",
+            actor=request.user,
+            entity_id=str(rec.id),
+        )
+        return Response(CompanyResearchSerializer(rec).data, status=201)
+
+
 router = DefaultRouter()
 router.register("leads", LeadViewSet, basename="leads")
 router.register("suppression", SuppressionViewSet, basename="suppression")
 
 urlpatterns = [
+    path("leads/research/", LeadResearchView.as_view(), name="leads-research"),
     path("contacts/", ContactsListView.as_view(), name="contacts-list"),
     path("", include(router.urls)),
 ]

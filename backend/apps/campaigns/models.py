@@ -63,6 +63,7 @@ class OutreachSequence(models.Model):
 class SequenceStep(models.Model):
     class Channel(models.TextChoices):
         EMAIL = "email", "Email"
+        WHATSAPP = "whatsapp", "WhatsApp (Sandbox)"
         LINKEDIN_CONNECT = "linkedin_connect", "LinkedIn Connection (Manual)"
         LINKEDIN_DM = "linkedin_dm", "LinkedIn DM (Manual)"
         PHONE = "phone", "Phone Call (Simulated)"
@@ -82,6 +83,7 @@ class SequenceStep(models.Model):
 class Message(models.Model):
     class Channel(models.TextChoices):
         EMAIL = "email", "Email"
+        WHATSAPP = "whatsapp", "WhatsApp (Sandbox)"
         LINKEDIN_CONNECT = "linkedin_connect", "LinkedIn Connection (Manual)"
         LINKEDIN_DM = "linkedin_dm", "LinkedIn DM (Manual)"
         PHONE = "phone", "Phone Call (Simulated)"
@@ -114,6 +116,11 @@ class Message(models.Model):
     sent_at = models.DateTimeField(null=True, blank=True)
     sent_simulated_date = models.DateField(null=True, blank=True)
     outcome = models.CharField(max_length=60, blank=True, default="")
+    # Round 2: Idempotency & real sandbox provider delivery metadata
+    idempotency_key = models.CharField(max_length=120, blank=True, default="", db_index=True)
+    provider_name = models.CharField(max_length=80, blank=True, default="")
+    provider_message_id = models.CharField(max_length=160, blank=True, default="")
+    delivery_status = models.CharField(max_length=40, blank=True, default="")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
