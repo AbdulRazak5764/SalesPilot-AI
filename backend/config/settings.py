@@ -192,10 +192,14 @@ TAVILY_API_KEY = os.getenv("TAVILY_API_KEY", "")
 SERPAPI_API_KEY = os.getenv("SERPAPI_API_KEY", "")
 WEB_RESEARCH_TIMEOUT_SECONDS = int(os.getenv("WEB_RESEARCH_TIMEOUT_SECONDS", "12"))
 
-# Real Email Sandbox — Mailtrap Email Sandbox API
+# Real Email Sandbox — Mailtrap Email Sandbox (API or SMTP)
 EMAIL_PROVIDER = os.getenv("EMAIL_PROVIDER", "simulated").strip().lower()
 MAILTRAP_API_TOKEN = os.getenv("MAILTRAP_API_TOKEN", "")
 MAILTRAP_INBOX_ID = os.getenv("MAILTRAP_INBOX_ID", "")
+MAILTRAP_SMTP_HOST = os.getenv("MAILTRAP_SMTP_HOST", "sandbox.smtp.mailtrap.io")
+MAILTRAP_SMTP_PORT = int(os.getenv("MAILTRAP_SMTP_PORT", "2525"))
+MAILTRAP_SMTP_USER = os.getenv("MAILTRAP_SMTP_USER", "")
+MAILTRAP_SMTP_PASSWORD = os.getenv("MAILTRAP_SMTP_PASSWORD", "")
 MAILTRAP_SENDER_EMAIL = os.getenv("MAILTRAP_SENDER_EMAIL", "sandbox@hireflow.example")
 MAILTRAP_SENDER_NAME = os.getenv("MAILTRAP_SENDER_NAME", "SalesPilot AI Sandbox")
 

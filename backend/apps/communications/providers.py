@@ -196,13 +196,61 @@ class MailtrapEmailSandboxProvider(EmailProvider):
 
         token = getattr(settings, "MAILTRAP_API_TOKEN", "")
         inbox_id = getattr(settings, "MAILTRAP_INBOX_ID", "")
+        smtp_user = getattr(settings, "MAILTRAP_SMTP_USER", "")
+        smtp_pass = getattr(settings, "MAILTRAP_SMTP_PASSWORD", "")
+        smtp_host = getattr(settings, "MAILTRAP_SMTP_HOST", "sandbox.smtp.mailtrap.io")
+        smtp_port = int(getattr(settings, "MAILTRAP_SMTP_PORT", 2525))
+
+        # Support Mailtrap SMTP Sandbox cleanly when SMTP credentials are provided
+        if not (token and inbox_id) and (smtp_user and smtp_pass):
+            from email.message import EmailMessage
+            import smtplib
+            try:
+                em = EmailMessage()
+                sender_email = getattr(settings, "MAILTRAP_SENDER_EMAIL", "sandbox@hireflow.example")
+                sender_name = getattr(settings, "MAILTRAP_SENDER_NAME", "SalesPilot AI Sandbox")
+                em["From"] = f"{sender_name} <{sender_email}>"
+                em["To"] = check.normalized_recipient
+                em["Subject"] = f"[SANDBOX] {subject}"
+                if idempotency_key:
+                    em["X-Idempotency-Key"] = idempotency_key
+                em.set_content(body)
+                timeout = int(getattr(settings, "PROVIDER_TIMEOUT_SECONDS", 15))
+                with smtplib.SMTP(smtp_host, smtp_port, timeout=timeout) as server:
+                    server.ehlo()
+                    try:
+                        server.starttls()
+                        server.ehlo()
+                    except smtplib.SMTPException:
+                        pass
+                    server.login(smtp_user, smtp_pass)
+                    server.send_message(em)
+                ext_id = f"mailtrap-smtp-{message_id[:8]}"
+                return ProviderResult(
+                    success=True,
+                    provider_name="MailtrapEmailSandboxProvider(SMTP)",
+                    external_id=ext_id,
+                    status="delivered_sandbox",
+                    detail=f"Delivered via Mailtrap SMTP Sandbox ({smtp_host}:{smtp_port}) to {check.normalized_recipient}.",
+                    raw={"smtp_host": smtp_host, "sandbox": True, "idempotency_key": idempotency_key},
+                    cost_usd=0.0,
+                )
+            except Exception as exc:
+                return ProviderResult(
+                    success=False,
+                    provider_name="MailtrapEmailSandboxProvider(SMTP)",
+                    external_id="",
+                    status="delivery_failed",
+                    detail=f"Mailtrap SMTP error: {str(exc)[:200]}",
+                )
+
         if not token or not inbox_id:
             return ProviderResult(
                 success=False,
                 provider_name="MailtrapEmailSandboxProvider",
                 external_id="",
                 status="missing_credentials",
-                detail="Mailtrap sandbox credentials (MAILTRAP_API_TOKEN / MAILTRAP_INBOX_ID) are not configured.",
+                detail="Mailtrap sandbox credentials (API token/inbox OR SMTP user/password) are not configured.",
             )
 
         timeout = int(getattr(settings, "PROVIDER_TIMEOUT_SECONDS", 15))
@@ -370,7 +418,10 @@ def get_provider_status() -> dict:
     """Return safe, secret-free connection status for the Integrations & Onboarding UI."""
     email_mode = getattr(settings, "EMAIL_PROVIDER", "simulated").lower()
     wa_mode = getattr(settings, "WHATSAPP_PROVIDER", "simulated").lower()
-    mailtrap_ready = bool(getattr(settings, "MAILTRAP_API_TOKEN", "") and getattr(settings, "MAILTRAP_INBOX_ID", ""))
+    mailtrap_ready = bool(
+        (getattr(settings, "MAILTRAP_API_TOKEN", "") and getattr(settings, "MAILTRAP_INBOX_ID", ""))
+        or (getattr(settings, "MAILTRAP_SMTP_USER", "") and getattr(settings, "MAILTRAP_SMTP_PASSWORD", ""))
+    )
     twilio_ready = bool(getattr(settings, "TWILIO_ACCOUNT_SID", "") and getattr(settings, "TWILIO_AUTH_TOKEN", ""))
     gemini_ready = bool(getattr(settings, "GEMINI_API_KEY", ""))
     openai_ready = bool(getattr(settings, "OPENAI_API_KEY", ""))
