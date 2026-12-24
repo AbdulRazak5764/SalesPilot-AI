@@ -5,8 +5,8 @@ import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 
 export default function LoginPage() {
-  const [email, setEmail] = useState("owner@hireflow.example");
-  const [password, setPassword] = useState("SalesPilot123!");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const { login } = useAuth();
   const { showToast } = useToast();
@@ -40,23 +40,28 @@ export default function LoginPage() {
         <form onSubmit={handleSubmit}>
           <div className="field">
             <label className="label">Work Email</label>
-            <input className="input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+            <input className="input" type="email" placeholder="you@company.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
           </div>
           <div className="field">
             <label className="label">Password</label>
-            <input className="input" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+            <input className="input" type="password" placeholder="Enter your password" value={password} onChange={(e) => setPassword(e.target.value)} required />
           </div>
           <button className="btn btn-primary" style={{ width: "100%", marginTop: 6, padding: "10px 14px" }} disabled={submitting}>
             <Lock size={14} /> {submitting ? "Signing in..." : "Sign in to Workspace"}
           </button>
         </form>
 
-        <div style={{ marginTop: 18, padding: 12, background: "#f8fafc", borderRadius: 10, border: "1px solid #e2e8f0", fontSize: 12, color: "#475569" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 6, fontWeight: 600, color: "#0f172a", marginBottom: 4 }}>
-            <ShieldCheck size={14} color="#059669" /> Demo Credentials (Fictional Workspace)
+        <div style={{ marginTop: 18, padding: 12, background: "#f8fafc", borderRadius: 10, border: "1px solid #e2e8f0", fontSize: 12, color: "#475569", textAlign: "center" }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, fontWeight: 600, color: "#0f172a", marginBottom: 6 }}>
+            <ShieldCheck size={14} color="#059669" /> New to SalesPilot AI?
           </div>
-          <div>Owner: <code>owner@hireflow.example</code> / <code>SalesPilot123!</code></div>
-          <div>Rep: <code>rep@hireflow.example</code> / <code>SalesPilot123!</code></div>
+          <a href="http://localhost:8000/register/" style={{ color: "#4f46e5", fontWeight: 600, textDecoration: "none" }}>
+            Create Free Account
+          </a>
+          <span style={{ margin: "0 8px", color: "#cbd5e1" }}>|</span>
+          <a href="http://localhost:8000/" style={{ color: "#0e7490", fontWeight: 600, textDecoration: "none" }}>
+            Open Landing Page
+          </a>
         </div>
       </div>
     </div>
