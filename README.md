@@ -135,15 +135,6 @@ Measure live LLM token usage & cost from Docker logs:
 docker compose logs backend | Select-String "LLM_USAGE"
 ```
 
----
-
-## Known Limitations (Transparent Scope)
-
-- Built-in lead discovery uses fictional sample companies; live web research runs on manually entered public companies via Tavily.
-- Phone calls, CRM updates, and meeting booking are simulated (no inbound email/WhatsApp webhooks yet).
-- Twilio `queued` confirms API acceptance, not handset delivery.
-- LinkedIn actions are strictly manual tasks.
-- Guided Journey tracks workspace-level progress across the GTM loop.
 
 ---
 
