@@ -9,7 +9,7 @@
 ![Django](https://img.shields.io/badge/Backend-Django%20%2B%20DRF%20%2B%20Templates-0B1220?style=for-the-badge&logo=django&logoColor=white)
 ![MySQL](https://img.shields.io/badge/Database-MySQL%208.0-00758F?style=for-the-badge&logo=mysql&logoColor=white)
 ![Celery](https://img.shields.io/badge/Async-Celery%20%2B%20Redis%207-DC382D?style=for-the-badge&logo=redis&logoColor=white)
-![Tests](https://img.shields.io/badge/Tests-54%2F54%20Passing-16A34A?style=for-the-badge)
+![Tests](https://img.shields.io/badge/Tests-62%2F62%20Passing-16A34A?style=for-the-badge)
 
 </div>
 
@@ -21,28 +21,40 @@ SalesPilot AI is an enterprise-grade, account-based B2B sales automation platfor
 
 ---
 
-## Round 2 Live Screenshots (Zero React / Pure Django Templates + Vanilla JS)
+## Round 2 Live Screenshots (Django Templates + Vanilla JS + MySQL)
 
 ### Enterprise SaaS Landing Page
 Infinitra-aligned branding, clear value proposition, dark mode support, and self-serve account onboarding.
 
-![SalesPilot AI Landing Page](docs/images/r2_landing_page.png)
+![SalesPilot AI Landing Page](docs/images/r2_landing_page.jpg)
 
-### Split-Screen Sign In & 7-Step Setup Wizard
+### Account Onboarding: Create Account, Sign In & 7-Step Setup Wizard
 
-| Split-Screen Sign In | 7-Step Setup Wizard (Isolated Workspace) |
+| Create Free Account | Split-Screen Sign In |
 | :---: | :---: |
-| ![Split-Screen Sign In](docs/images/r2_signin_page.png) | ![7-Step Setup Wizard](docs/images/r2_setup_wizard.png) |
+| ![Create Account](docs/images/r2_register_page.jpg) | ![Split-Screen Sign In](docs/images/r2_signin_page.png) |
 
-### Executive Dashboard, Approval Queue & Unified Inbox
+![7-Step Setup Wizard](docs/images/r2_setup_wizard.png)
 
-| Executive Dashboard | Approval Queue (Rule 9 & DNC) |
+### Real Web Research, ICP Approval & Explainable Lead Scoring
+
+| Real Web Research (Tavily + Source URLs) | Approved ICP Builder |
 | :---: | :---: |
-| ![Executive Dashboard](docs/images/executive_dashboard.png) | ![Outreach Approval Queue](docs/images/approval_queue.png) |
+| ![Real Web Research](docs/images/r2_web_research.png) | ![ICP Builder](docs/images/r2_icp_builder.png) |
 
-| Email Simulator | Unified Inbox |
+![Lead Management & Scoring](docs/images/r2_lead_management.png)
+
+### Human Approval Queue & Mailtrap Email Sandbox
+
+| Approval Queue (`Send (Guard Checked)`) | Email Simulator & Mailtrap Sandbox |
 | :---: | :---: |
-| ![Email Simulator](docs/images/email_simulator.png) | ![Unified Inbox](docs/images/unified_inbox.png) |
+| ![Outreach Approval Queue](docs/images/r2_approval_queue.png) | ![Email Simulator & Mailtrap Sandbox](docs/images/r2_email_sandbox.png) |
+
+### Phone Simulator & Unified Inbox
+
+| Phone Simulator (AI Reply Classification) | Unified Inbox (Human Handoff) |
+| :---: | :---: |
+| ![Phone Simulator](docs/images/r2_phone_simulator.png) | ![Unified Inbox](docs/images/r2_unified_inbox.png) |
 
 ---
 
@@ -56,6 +68,7 @@ Infinitra-aligned branding, clear value proposition, dark mode support, and self
 
 - Unauthenticated users cannot access `/dashboard/` or any protected page.
 - Newly registered accounts **never** join an existing workspace.
+- Only workspace `OWNER` accounts may modify business profiles, approved knowledge facts, workspace limits, or team roles.
 - Outbound communication stays disabled in the backend (`ONBOARDING_INCOMPLETE`) until onboarding finishes.
 
 ---
@@ -105,22 +118,32 @@ docker compose ps
 
 ---
 
-## Automated Verification (`45 / 45 Passing`)
+## Automated Verification (`62 / 62 Passing`)
 
 ```bash
 cd backend
-DB_ENGINE=sqlite python manage.py test tests.test_safety_rules tests.test_round2 tests.test_web_ui --verbosity=2
+DB_ENGINE=sqlite python manage.py test tests.test_safety_rules tests.test_round2 tests.test_web_ui tests.test_round2_fixes --verbosity=2
 ```
 
 - **20** Round 1 safety tests (`tests.test_safety_rules`)
 - **18** Round 2 Rule 9 / Mailtrap / Twilio / LLM / prompt-injection tests (`tests.test_round2`)
 - **7** Account lifecycle & 20-route Django Templates UI tests (`tests.test_web_ui`)
+- **17** Security, RBAC, LLM parsing & opt-out regression tests (`tests.test_round2_fixes`)
 
-Run the reproducible benchmark & cost report:
-```bash
-cd backend
-python benchmark_round2.py
+Measure live LLM token usage & cost from Docker logs:
+```powershell
+docker compose logs backend | Select-String "LLM_USAGE"
 ```
+
+---
+
+## Known Limitations (Transparent Scope)
+
+- Built-in lead discovery uses fictional sample companies; live web research runs on manually entered public companies via Tavily.
+- Phone calls, CRM updates, and meeting booking are simulated (no inbound email/WhatsApp webhooks yet).
+- Twilio `queued` confirms API acceptance, not handset delivery.
+- LinkedIn actions are strictly manual tasks.
+- Guided Journey tracks workspace-level progress across the GTM loop.
 
 ---
 
