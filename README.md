@@ -56,6 +56,14 @@ Infinitra-aligned branding, clear value proposition, dark mode support, and self
 | :---: | :---: |
 | ![Phone Simulator](docs/images/r2_phone_simulator.png) | ![Unified Inbox](docs/images/r2_unified_inbox.png) |
 
+### Live Real-Time Sandbox Delivery Proof (Email & WhatsApp)
+
+Real end-to-end delivery verified via **Mailtrap SMTP Sandbox** and **Twilio WhatsApp Sandbox** (personal recipient details & account URLs redacted for privacy).
+
+| Mailtrap SMTP Sandbox (`Delivered`) | Twilio WhatsApp Sandbox (`Read` & `Received`) |
+| :---: | :---: |
+| ![Mailtrap Live Sandbox Delivery](docs/images/r2_mailtrap_live.png) | ![Twilio WhatsApp Sandbox Logs](docs/images/r2_twilio_live.png) |
+
 ---
 
 ## Self-Serve Account Onboarding Flow
@@ -80,7 +88,7 @@ Infinitra-aligned branding, clear value proposition, dark mode support, and self
 | **LLM** | Gemini (`gemini-3.5-flash-lite`) / OpenAI (`gpt-4o-mini`) | Bounded retries, backoff, JSON validation, `LLM_USAGE` token/cost logging, deterministic fallback | **Live Verified (`gemini-3.5-flash-lite`)** |
 | **Web Research** | **Tavily** / **SerpAPI** / DuckDuckGo | Source URLs saved, `unknown` marking, indirect prompt-injection sanitization | **Live Verified (Tavily)** |
 | **Email Sandbox** | **Mailtrap SMTP Sandbox** (or API) | Rule 9 allowlist checked *before* SMTP/HTTP, idempotency key | **Live Verified** |
-| **WhatsApp Sandbox** | **Twilio WhatsApp Sandbox** (`ContentSid`) | Rule 9 E.164 allowlist checked *before* HTTP, SID logging | **API Accepted (`queued`)** |
+| **WhatsApp Sandbox** | **Twilio WhatsApp Sandbox** (`ContentSid`) | Rule 9 E.164 allowlist checked *before* HTTP, SID logging | **Live Verified (`Read` & `Received`)** |
 | **LinkedIn** | Manual Human Task Queue | Automation raises `PermissionError` in code | Manual Only |
 
 ---
