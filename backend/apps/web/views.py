@@ -460,6 +460,7 @@ def discovery_view(request):
                     first_name=row.get("first_name", "Contact"),
                     last_name=row.get("last_name", ""),
                     email=row["email"],
+                    phone=(row.get("phone") or "").strip(),
                     job_title=row.get("job_title", "Manager"),
                     source=Lead.Source.CSV_IMPORT,
                     pain_point=row.get("pain_point", ""),
